@@ -87,7 +87,7 @@ export default function PasswordPage() {
          let generatedPassword = "";
 
          for (let i = 0; i < passwordLength; i++) {
-            const index = Math.floor(Math.random() * calculatedSymbolsLength);
+            const index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % calculatedSymbolsLength);
             generatedPassword += symbols.charAt(index);
          }
 
@@ -147,7 +147,7 @@ export default function PasswordPage() {
                   <span>{password}</span>
                </div>
 
-               <div className="calc-container info dark">
+               <div className="calc-container possible info dark">
                   <span>
                      {symbolsLength} <span className="desktop-text">mögliche</span> Zeichen
                   </span>

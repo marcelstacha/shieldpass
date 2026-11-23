@@ -520,6 +520,10 @@ footer {
    font-size: 1.2rem;
 }
 
+.possible {
+   font-size: 1.6rem;
+}
+
 .calc-container,
 .entropy-container {
    grid-column: span 4;

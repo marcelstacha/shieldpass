@@ -24,7 +24,7 @@ export default function CopyGenerateButtons({
             </span>
          </button>
          <button onClick={handleGenerateAndAnimate} className="card mid dark">
-            <span className="text-animate-2" key={clickCount}>
+            <span className="text-animate" key={clickCount}>
                Generieren
             </span>
          </button>
