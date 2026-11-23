@@ -3,7 +3,7 @@
    --on-light: #6ec800;
    --off-light: rgb(48, 48, 48);
    --font: #f0f0f0;
-   --dark: #0f0f0f;
+   --dark: #0c0c0c;
    --dark2: #232323;
    --darktransparent: rgb(20, 20, 20);
    --gray: #2b2b2b;
@@ -35,12 +35,16 @@
    src: url("/Archivo.ttf");
 }
 
+html {
+   scrollbar-gutter: stable;
+}
+
 body {
    font-family: Archivo, sans-serif;
    color: var(--font);
    margin: 0;
    height: 100%;
-   background: linear-gradient(0deg, rgb(3, 3, 3), #121212);
+   background: linear-gradient(0deg, black, #070707);
    background-attachment: fixed;
 }
 
@@ -54,6 +58,10 @@ button {
    animation: slideFade 0.3s ease-out forwards;
 }
 
+.text-animate-2 {
+   animation: blinking 0.5s ease-out forwards;
+}
+
 @keyframes slideFade {
    0% {
       opacity: 0;
@@ -62,6 +70,15 @@ button {
    100% {
       opacity: 1;
       transform: translateY(0);
+   }
+}
+
+@keyframes blinking {
+   0% {
+      opacity: 0;
+   }
+   100% {
+      opacity: 1;
    }
 }
 
@@ -157,10 +174,10 @@ button {
 }
 
 .mid:hover {
-   background-color: var(--gray-light);
+   background-color: var(--gray);
 }
 
-.mid:focus {
+.mid:focus-visible {
    color: var(--font);
 }
 
@@ -171,6 +188,15 @@ button {
 
 .full {
    grid-column: span 10 !important;
+}
+
+button.card {
+   transition: transform 0.08s ease;
+}
+
+button.card:active {
+   transform: scale(0.98);
+   /*background-color: var(--gray) !important;*/
 }
 
 .input {
@@ -522,6 +548,7 @@ h2 {
 .info-icon {
    width: 1.9rem;
    cursor: pointer;
+   transition: all 0.2s;
 }
 
 .subheading-container {
@@ -564,6 +591,11 @@ h2 {
    padding: 0 0 2rem 0;
 }
 
+.info-icon:hover {
+   stroke: white;
+   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+}
+
 .x {
    cursor: pointer;
    padding-top: 0.125rem;
@@ -575,6 +607,10 @@ h2 {
    width: 1.5rem;
 }
 
+.x:hover svg {
+   stroke: color-mix(in srgb, white 25%, var(--red));
+}
+
 .accordion {
    position: relative;
    cursor: pointer;
@@ -582,6 +618,19 @@ h2 {
    border: 2px solid var(--gray-light);
    border-radius: 12px;
    padding: 1rem;
+   transition: all 0.1s;
+}
+.accordion:hover {
+   background-color: var(--off-light);
+   border: 2px solid rgb(77, 77, 77);
+}
+.active-accordion {
+   background-color: var(--gray-light);
+   border: 2px solid rgb(88, 88, 88);
+}
+.active-accordion:hover {
+   background-color: var(--off-light);
+   border: 2px solid rgb(77, 77, 77);
 }
 
 .chevron {
