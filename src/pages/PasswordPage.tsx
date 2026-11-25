@@ -28,14 +28,42 @@ export default function PasswordPage() {
    const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
    const [isOpenQR, setIsOpenQR] = useState<boolean>(false);
 
-   const [password, setPassword] = useState<string>("password");
+   const [password, setPassword] = useState<string>("");
    const [passwordLength, setPasswordLength] = useState<number>(16);
-   const [symbolsLength, setSymbolsLength] = useState<number>(70);
 
    const activeCount: number = Number(isLower) + Number(isUpper) + Number(isNumber) + Number(isSpecial);
    const [isCopied, setIsCopied] = useState<boolean>(false);
 
    const MAX_LENGTH = 48;
+
+   let symbols = "";
+
+   if (isLower) {
+      symbols += lower[Number(!isLookalike)];
+   }
+   if (isUpper) {
+      symbols += upper[Number(!isLookalike)];
+   }
+   if (isNumber) {
+      symbols += numbers[Number(!isLookalike)];
+   }
+   if (isSpecial) {
+      symbols += special[Number(!isLookalike)];
+   }
+   const symbolsLength = symbols.length;
+
+   const generate: () => void = useCallback(() => {
+      if (symbolsLength > 0) {
+         let generatedPassword = "";
+
+         for (let i = 0; i < passwordLength; i++) {
+            const index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % symbolsLength);
+            generatedPassword += symbols.charAt(index);
+         }
+
+         setPassword(generatedPassword);
+      }
+   }, [passwordLength, symbols, symbolsLength]);
 
    function calculateEntropy() {
       let entropyRating = 0;
@@ -60,46 +88,14 @@ export default function PasswordPage() {
 
    const entropy = calculateEntropy();
 
-   const generate: () => void = useCallback(() => {
-      let symbols = "";
-      let calculatedSymbolsLength = 0;
-
-      if (isLower) {
-         symbols += lower[Number(!isLookalike)];
-         calculatedSymbolsLength += lower[Number(!isLookalike)].length;
+   async function handleCopy(): Promise<void> {
+      try {
+         await navigator.clipboard.writeText(password);
+         setIsCopied(true);
+         setTimeout(() => setIsCopied(false), 1200);
+      } catch {
+         setIsCopied(false);
       }
-      if (isUpper) {
-         symbols += upper[Number(!isLookalike)];
-         calculatedSymbolsLength += upper[Number(!isLookalike)].length;
-      }
-      if (isNumber) {
-         symbols += numbers[Number(!isLookalike)];
-         calculatedSymbolsLength += numbers[Number(!isLookalike)].length;
-      }
-      if (isSpecial) {
-         symbols += special[Number(!isLookalike)];
-         calculatedSymbolsLength += special[Number(!isLookalike)].length;
-      }
-
-      setSymbolsLength(calculatedSymbolsLength);
-
-      if (isLower || isUpper || isNumber || isSpecial) {
-         let generatedPassword = "";
-
-         for (let i = 0; i < passwordLength; i++) {
-            const index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % calculatedSymbolsLength);
-            generatedPassword += symbols.charAt(index);
-         }
-
-         setPassword(generatedPassword);
-         symbols = "";
-      }
-   }, [isLookalike, isLower, isNumber, isSpecial, isUpper, passwordLength]);
-
-   function handleCopy(): void {
-      navigator.clipboard.writeText(password);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 1200);
    }
 
    function handleGenerate(): void {
@@ -125,7 +121,7 @@ export default function PasswordPage() {
 
    useEffect(() => {
       generate();
-   }, [isLower, isUpper, isNumber, isSpecial, isLookalike, passwordLength, generate]);
+   }, [generate]);
 
    useEffect(() => {
       handleGenerate();
@@ -135,9 +131,9 @@ export default function PasswordPage() {
    return (
       <>
          <div className="top subheading-container">
-            {<QrCodeIcon className="info-icon" onClick={handleQR} />}
+            <QrCodeIcon className="info-icon" onClick={handleQR} />
             <h2>PasswordGenerator</h2>
-            {<InformationCircleIcon className="info-icon" onClick={handleInfo} />}
+            <InformationCircleIcon className="info-icon" onClick={handleInfo} />
          </div>
          {isOpenInfo && <Info onClick={handleInfo} />}
          {isOpenQR && <QR password={password} onClick={handleQR} />}
