@@ -1,50 +1,107 @@
-# React + TypeScript + Vite
+# Shieldpass 3.0
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Shieldpass 3.0** ist ein clientseitiger Passwort- und Passphrase-Generator auf Basis von React, TypeScript und Vite. Alle Passwörter und Passphrasen werden mithilfe der Web Crypto API (`crypto.getRandomValues`) lokal im Browser erzeugt.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Funktionsumfang
 
-## Expanding the ESLint configuration
+### 1. PasswordGenerator (`/`)
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+- **Kryptografisch sichere Zufallszahlen:** Verwendet `crypto.getRandomValues(new Uint32Array(1))` statt `Math.random()`.
+- **Flexible Zeichensätze:** Individuell kombinierbare Zeichengruppen (mindestens eine Gruppe bleibt immer aktiv):
+   - Kleinbuchstaben (`a–z`)
+   - Großbuchstaben (`A–Z`)
+   - Zahlen (`0–9`)
+   - Sonderzeichen (`@#&*=^_~`)
+- **Lookalike-Filter (`oO0`):** Schließt auf Wunsch leicht verwechselbare Zeichen (`O`, `0`, `o`, `1`, `i`, `I`, `l`, `S`, `5`, `s`, `@`) zur besseren Lesbarkeit aus.
+- **Konfigurierbare Länge:** Einstellbar von **8 bis 48 Zeichen** in 2er-Schritten.
+- **Echtzeit-Entropieberechnung:** Berechnet die Passwort-Entropie in Bit über $H = L \cdot \log_2(N)$ und visualisiert die Sicherheitsstufe über eine 5-stufige Schloss-Skala (`< 40 Bit` bis `>= 256 Bit`).
+- **Integrierte Hilfe:** Aufklappbare Informations-Overlays (Akkordeons) erklären Zeichenpools, Entropie-Stufen und die herausgefilterten Lookalike-Zeichen.
 
-- Configure the top-level `parserOptions` property like this:
+### 2. PassphraseGenerator (`/passphrase`)
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+- **Wortlisten-basierte Passphrasen:** Kombiniert **3 bis 9 englische Wörter** aus einem kuratierten Wortschatz (`src/words.tsx`).
+- **Anpassbare Formatierung:** Optionales Capitalizing der Wortanfänge (`ABC`) sowie zufällige Trennzeichen (`-`, `+`, `%`, `=`, `x`, `_`, `#`, `*`, `$`, `@`).
+
+### 3. Komfort & Export
+
+- **1-Klick-Zwischenablage:** Kopiert das generierte Passwort bzw. die Passphrase direkt über die Clipboard API inklusive visuellem Feedback.
+- **QR-Code-Anzeige:** Erzeugt lokal im Browser einen hochauflösenden SVG-QR-Code (`qrcode.react`), um Passwörter schnell auf ein Mobilgerät zu übertragen.
+- **Responsive Design:** Optimiertes 10-Spalten-CSS-Grid für Desktop-, Tablet- und Smartphone-Viewports.
+
+---
+
+## Tech-Stack
+
+- **Framework:** React 18 & TypeScript
+- **Build-Tool:** Vite 5
+- **Routing:** React Router DOM 7
+- **Icons & Animationen:** Heroicons (`@heroicons/react`), Motion (`motion/react`)
+- **QR-Code-Generierung:** `qrcode.react`
+
+---
+
+## Projektstruktur
+
+```text
+Password-Generator/
+├── public/                 # Statische Assets (Schriftarten, Logo, Netlify _redirects)
+├── src/
+│   ├── components/
+│   │   ├── Accordion.tsx           # Aufklappbare Info-Sektionen
+│   │   ├── CopyGenerateButtons.tsx # Aktionsbuttons mit Klick-Animation
+│   │   ├── Info.tsx                # Hilfe-Overlay mit Entropie- und Zeichenübersicht
+│   │   ├── InputRange.tsx          # Schieberegler für Passwort-/Wortlänge
+│   │   ├── Layout.tsx              # Navigation, Header, Hauptcontainer und Footer
+│   │   ├── Lock.tsx                # Visuelle 5-Stufen-Entropieanzeige
+│   │   ├── QR.tsx                  # QR-Code-Overlay
+│   │   └── ToggleButton.tsx        # Responsive Umschaltflächen für Optionen
+│   ├── pages/
+│   │   ├── PasswordPage.tsx        # Hauptansicht: Passwort-Generator
+│   │   └── PassphrasePage.tsx      # Unterseite: Passphrase-Generator
+│   ├── App.css                     # Globales Styling, Grid-Layout und Breakpoints
+│   ├── main.tsx                    # Einstiegspunkt & Routing-Konfiguration
+│   └── words.tsx                   # Wortliste für den Passphrase-Generator
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+---
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Installation & Lokale Entwicklung
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+### Voraussetzungen
+
+- Node.js (Version 18 oder neuer)
+- npm
+
+### Schritte
+
+1. **Abhängigkeiten installieren:**
+
+   ```bash
+   npm install
+   ```
+
+2. **Entwicklungsserver starten:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Die Anwendung ist anschließend lokal (sowie im lokalen Netzwerk via `--host`) erreichbar.
+
+3. **Produktions-Build erstellen:**
+
+   ```bash
+   npm run build
+   ```
+
+   Erzeugt das optimierte Bundle im Ordner `dist/`.
+
+4. **Code-Qualität prüfen (ESLint):**
+   ```bash
+   npm run lint
+   ```
