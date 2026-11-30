@@ -11,6 +11,9 @@
 
    --red: rgb(255, 55, 0);
 
+   --wrapper-radius: 34px;
+   --wrapper-padding: 1rem;
+
    color-scheme: dark;
    color: var(--font);
    max-width: 1400px;
@@ -100,8 +103,8 @@ button {
 
 .wrapper {
    background-color: var(--darktransparent);
-   padding: 1rem;
-   border-radius: 34px;
+   padding: var(--wrapper-padding);
+   border-radius: var(--wrapper-radius);
 }
 
 .popup {
@@ -109,7 +112,7 @@ button {
    position: relative;
    margin: auto;
    background: var(--dark2);
-   border-radius: 28px;
+   border-radius: calc(var(--wrapper-radius) - var(--wrapper-padding));
    box-sizing: border-box;
    width: auto;
    justify-content: center;
@@ -199,7 +202,7 @@ button {
 
 .card {
    color: var(--dark2);
-   border-radius: 18px;
+   border-radius: calc(var(--wrapper-radius) - var(--wrapper-padding));
    text-align: center;
    align-content: center;
    box-sizing: border-box;
@@ -633,6 +636,9 @@ footer {
 }
 
 @media (max-width: 1700px) {
+   :root {
+      --wrapper-radius: 24px;
+   }
    :root,
    body {
       font-size: 0.9em;
@@ -673,11 +679,6 @@ footer {
 
    .wrapper {
       border-radius: 24px;
-   }
-
-   .card,
-   .popup {
-      border-radius: 11px;
    }
 
    .smallest {
@@ -760,6 +761,10 @@ footer {
 }
 
 @media (max-width: 1024px) {
+   :root {
+      --wrapper-padding: 0.75rem;
+      padding: 1rem;
+   }
    .desktop-text {
       display: none;
    }
@@ -799,10 +804,6 @@ footer {
       background: var(--dark2);
    }
 
-   :root {
-      padding: 1rem;
-   }
-
    :root,
    body {
       font-size: 1em;
@@ -816,9 +817,8 @@ footer {
       width: 3.3rem;
    }
 
-   .wrapper,
    .popup {
-      padding: 0.75rem;
+      padding: var(--wrapper-padding);
    }
 
    .card.big {
@@ -850,12 +850,20 @@ footer {
 
    .heading {
       font-size: 4em;
+      padding: 0.75rem 0 2rem 0;
    }
 }
 
 @media (max-width: 768px) {
+   :root {
+      --wrapper-radius: 20px;
+   }
    .input-minmax {
       padding: 0 20px;
+   }
+
+   .heading {
+      padding: 0.75rem 0 2rem 0;
    }
 
    .lock-info-row {
@@ -947,7 +955,7 @@ footer {
    }
 
    .wrapper {
-      border-radius: 14px;
+      border-radius: var(--wrapper-radius);
    }
 }
 
@@ -972,6 +980,9 @@ footer {
 
    h5 {
       font-size: 1rem;
+   }
+   .heading {
+      padding: 0 0 1.5rem 0;
    }
 
    .heading h1 {
