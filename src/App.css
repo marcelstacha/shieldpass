@@ -11,7 +11,7 @@
 
    --red: rgb(255, 55, 0);
 
-   color-scheme: light dark;
+   color-scheme: dark;
    color: var(--font);
    max-width: 1400px;
    user-select: none;
@@ -51,6 +51,20 @@ body {
 button {
    border: none;
    font-family: Archivo, sans-serif;
+}
+
+.icon-button {
+   display: flex;
+   padding: 0;
+   background: none;
+   color: inherit;
+   cursor: pointer;
+}
+
+.icon-button:focus-visible {
+   outline: 2px solid var(--on);
+   outline-offset: 3px;
+   border-radius: 6px;
 }
 
 .text-animate {
@@ -146,6 +160,17 @@ button {
    gap: 16px;
 }
 
+.toggle-row {
+   grid-column: span 10;
+   display: grid;
+   grid-template-columns: repeat(4, 1fr);
+   gap: inherit;
+}
+
+.toggle-row .card {
+   grid-column: auto;
+}
+
 .card {
    color: var(--dark2);
    border-radius: 18px;
@@ -166,13 +191,6 @@ button {
    border-right-width: 0;
 }
 
-.phrase {
-   grid-column: span 5 !important;
-   height: 130px;
-   font-size: 18pt;
-   cursor: pointer;
-}
-
 .mid {
    grid-column: span 5;
    height: 240px;
@@ -190,11 +208,6 @@ button {
 
 .big {
    grid-column: span 10;
-   grid-row: span 1;
-}
-
-.full {
-   grid-column: span 10 !important;
 }
 
 button.card {
@@ -203,7 +216,6 @@ button.card {
 
 button.card:active {
    transform: scale(0.98);
-   /*background-color: var(--gray) !important;*/
 }
 
 .input {
@@ -227,10 +239,14 @@ button.card:active {
 }
 
 a {
-   transition: all 0.3s;
    all: unset;
-   text-decoration: none;
    cursor: pointer;
+}
+
+a:focus-visible {
+   outline: 2px solid var(--on);
+   outline-offset: 4px;
+   border-radius: 4px;
 }
 
 a:hover {
@@ -277,11 +293,6 @@ hr {
    font-size: 5.7em;
 }
 
-.transparent {
-   stroke: transparent;
-   cursor: auto !important;
-}
-
 h1 {
    font-size: 72pt;
    margin: 0;
@@ -293,10 +304,10 @@ h1 {
    opacity: 1;
 }
 
-h2,
-h3 {
+h2 {
    margin: 0;
-   font-size: 22pt;
+   font-size: 16pt;
+   font-weight: 500;
    color: rgb(191, 191, 191);
    transition: all 0.4s linear;
 }
@@ -310,10 +321,6 @@ input {
    cursor: pointer;
 }
 
-.desktop-text {
-   visibility: visible;
-}
-
 /* 1. Standard-Design zurücksetzen */
 .slider {
    -webkit-appearance: none;
@@ -323,6 +330,14 @@ input {
 }
 .slider:focus {
    outline: none;
+}
+.slider:focus-visible::-webkit-slider-thumb {
+   outline: 2px solid var(--on);
+   outline-offset: 3px;
+}
+.slider:focus-visible::-moz-range-thumb {
+   outline: 2px solid var(--on);
+   outline-offset: 3px;
 }
 
 /* 2. Die Bahn (Track) stylen */
@@ -492,11 +507,6 @@ footer {
    width: 1.5rem;
 }
 
-h2 {
-   font-size: 16pt;
-   font-weight: 500;
-}
-
 .info-icon {
    width: 1.9rem;
    cursor: pointer;
@@ -550,7 +560,6 @@ h2 {
 
 .accordion {
    position: relative;
-   cursor: pointer;
    background-color: var(--dark2);
    border: 2px solid var(--gray-light);
    border-radius: 12px;
@@ -569,6 +578,20 @@ h2 {
    border: 2px solid rgb(77, 77, 77);
 }
 
+.accordion-button {
+   display: flex;
+   gap: 8px;
+   width: calc(100% + 2rem);
+   margin: -1rem;
+   padding: 1rem;
+   background: none;
+   color: inherit;
+   font: inherit;
+   text-align: left;
+   cursor: pointer;
+   border-radius: 10px;
+}
+
 .chevron {
    position: absolute;
    top: 1rem;
@@ -581,11 +604,30 @@ h2 {
    padding: 0 0.6rem;
 }
 
-@media (max-width: 1700px) {
-   .input-minmax {
-      padding: 0 32px;
-   }
+.substitute-table {
+   width: 100%;
+   margin: 0.75rem 0;
+   border-collapse: collapse;
+   text-align: center;
+}
 
+.substitute-table th,
+.substitute-table td {
+   padding: 0.4rem;
+   border: 1px solid var(--font);
+}
+
+.substitute-table th {
+   font-weight: 500;
+   text-align: left;
+}
+
+.substitute-table td {
+   color: white;
+   font-family: Cousine, monospace;
+}
+
+@media (max-width: 1700px) {
    :root,
    body {
       font-size: 0.9em;
@@ -612,8 +654,6 @@ h2 {
    }
 
    .password {
-      word-wrap: break-word;
-      overflow-wrap: break-word;
       white-space: pre-wrap;
       font-size: 4.5rem !important;
       padding: 0 2rem;
@@ -653,25 +693,8 @@ h2 {
 }
 
 @media (max-width: 1330px) {
-   .input-minmax {
-      padding: 0 32px;
-   }
-
-   :root,
-   body {
-      font-size: 0.9em;
-   }
-
    h1 {
       font-size: 1.1em;
-   }
-
-   footer {
-      font-size: 1.4em;
-   }
-
-   .card-container {
-      gap: 10px;
    }
 
    .shield {
@@ -679,9 +702,6 @@ h2 {
    }
 
    .password {
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-      white-space: pre-wrap;
       font-size: 4.3em !important;
       padding: 0 4rem;
    }
@@ -803,28 +823,13 @@ h2 {
       font-size: 1.5rem !important;
    }
 
-   .big {
-      grid-column: span 10;
-      height: 180px;
-   }
-
-   .input {
-      height: 50px;
-   }
-
    .mid {
-      grid-column: span 5;
       height: 19vw;
       font-size: 2em;
    }
 
    .smallest {
-      grid-column: span 2;
       height: 15vw;
-   }
-
-   .card-container {
-      grid-template-columns: repeat(10, 1fr);
    }
 
    .navbar {
@@ -833,10 +838,6 @@ h2 {
 
    .heading {
       font-size: 4em;
-   }
-
-   a:hover {
-      color: var(--on) !important;
    }
 }
 
@@ -847,14 +848,6 @@ h2 {
 
    .lock-info-row {
       width: 12rem;
-   }
-
-   h1 {
-      opacity: 1;
-   }
-
-   h1:hover {
-      opacity: 1;
    }
 
    footer {
@@ -947,10 +940,6 @@ h2 {
 }
 
 @media (max-width: 425px) {
-   .input-minmax {
-      padding: 0 20px;
-   }
-
    .lock-info-row {
       width: 11.5rem;
    }
@@ -1001,23 +990,12 @@ h2 {
       font-size: 1.1rem !important;
    }
 
-   .input,
-   .info {
-      height: 50px !important;
-   }
-
    .navbar {
       font-size: 0.8em;
    }
 
-   .calc-container {
-      border-radius: 10px;
-   }
-
-   .length-container {
-      border-radius: 10px;
-   }
-
+   .calc-container,
+   .length-container,
    .entropy-container {
       border-radius: 10px;
    }

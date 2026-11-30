@@ -1,5 +1,3 @@
-import "../App.css";
-
 import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
 import { useCallback, useEffect, useState } from "react";
 
@@ -9,14 +7,18 @@ import InputRange from "../components/InputRange";
 import Lock from "../components/Lock";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
+import { getLockCount, randomInt } from "../utils";
 
-const lower: string[] = ["abcdefghijklmnopqrstuvwxyz", "abcdefghjkmnpqrtuvwxyz"];
-const upper: string[] = [lower[0].toUpperCase(), lower[1].toUpperCase().concat("L")];
-const numbers: string[] = ["0123456789", "2346789"];
-const special: string[] = ["@#&*=^_~", "#&*=^_~"];
+const LOWERCASE = { all: "abcdefghijklmnopqrstuvwxyz", readable: "abcdefghjkmnpqrtuvwxyz" };
+const UPPERCASE = { all: LOWERCASE.all.toUpperCase(), readable: LOWERCASE.readable.toUpperCase().concat("L") };
+const NUMBERS = { all: "0123456789", readable: "2346789" };
+const SPECIAL = { all: "@#&%*=^_~", readable: "#&*%=^_~" };
 
 const desktopText: string[] = ["Kleinbuchstaben", "Großbuchstaben", "Zahlen", "Sonderzeichen", "Lookalike"];
-const mobileText: string[] = ["abc", "ABC", "123", "?#%", "oO0"];
+const mobileText: string[] = ["abc", "ABC", "123", "#&%", "oO0"];
+
+const MIN_LENGTH = 8;
+const MAX_LENGTH = 48;
 
 export default function PasswordPage() {
    const [isLower, setIsLower] = useState<boolean>(true);
@@ -34,59 +36,27 @@ export default function PasswordPage() {
    const activeCount: number = Number(isLower) + Number(isUpper) + Number(isNumber) + Number(isSpecial);
    const [isCopied, setIsCopied] = useState<boolean>(false);
 
-   const MAX_LENGTH = 48;
+   const variant = isLookalike ? "all" : "readable";
 
    let symbols = "";
 
-   if (isLower) {
-      symbols += lower[Number(!isLookalike)];
-   }
-   if (isUpper) {
-      symbols += upper[Number(!isLookalike)];
-   }
-   if (isNumber) {
-      symbols += numbers[Number(!isLookalike)];
-   }
-   if (isSpecial) {
-      symbols += special[Number(!isLookalike)];
-   }
-   const symbolsLength = symbols.length;
+   if (isLower) symbols += LOWERCASE[variant];
+   if (isUpper) symbols += UPPERCASE[variant];
+   if (isNumber) symbols += NUMBERS[variant];
+   if (isSpecial) symbols += SPECIAL[variant];
+
+   const entropyBits = passwordLength * Math.log2(symbols.length);
+   const lockCount = getLockCount(entropyBits);
 
    const generate: () => void = useCallback(() => {
-      if (symbolsLength > 0) {
-         let generatedPassword = "";
+      let generatedPassword = "";
 
-         for (let i = 0; i < passwordLength; i++) {
-            const index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % symbolsLength);
-            generatedPassword += symbols.charAt(index);
-         }
-
-         setPassword(generatedPassword);
+      for (let i = 0; i < passwordLength; i++) {
+         generatedPassword += symbols.charAt(randomInt(symbols.length));
       }
-   }, [passwordLength, symbols, symbolsLength]);
 
-   function calculateEntropy() {
-      let entropyRating = 0;
-
-      const entropy = (passwordLength * Math.log(symbolsLength)) / Math.log(2);
-
-      if (entropy < 40) {
-         entropyRating = 0;
-      } else if (entropy >= 40 && entropy < 72) {
-         entropyRating = 1;
-      } else if (entropy >= 72 && entropy < 128) {
-         entropyRating = 2;
-      } else if (entropy >= 128 && entropy < 192) {
-         entropyRating = 3;
-      } else if (entropy >= 192 && entropy < 256) {
-         entropyRating = 4;
-      } else if (entropy >= 256) {
-         entropyRating = 5;
-      }
-      return entropyRating;
-   }
-
-   const entropy = calculateEntropy();
+      setPassword(generatedPassword);
+   }, [passwordLength, symbols]);
 
    async function handleCopy(): Promise<void> {
       try {
@@ -131,9 +101,13 @@ export default function PasswordPage() {
    return (
       <>
          <div className="top subheading-container">
-            <QrCodeIcon className="info-icon" onClick={handleQR} />
-            <h2>PasswordGenerator</h2>
-            <InformationCircleIcon className="info-icon" onClick={handleInfo} />
+            <button type="button" className="icon-button" onClick={handleQR} aria-label="QR-Code anzeigen">
+               <QrCodeIcon className="info-icon" />
+            </button>
+            <h2>Passwort-Generator</h2>
+            <button type="button" className="icon-button" onClick={handleInfo} aria-label="Informationen anzeigen">
+               <InformationCircleIcon className="info-icon" />
+            </button>
          </div>
          {isOpenInfo && <Info onClick={handleInfo} />}
          {isOpenQR && <QR password={password} onClick={handleQR} />}
@@ -145,38 +119,44 @@ export default function PasswordPage() {
 
                <div className="calc-container possible info dark">
                   <span>
-                     {symbolsLength} <span className="desktop-text">mögliche</span> Zeichen
+                     {symbols.length} <span className="desktop-text">mögliche</span> Zeichen
                   </span>
                </div>
                <div className="length-container info">
                   <span className="length">{passwordLength}</span>
                </div>
                <div className="entropy-container info dark">
-                  <Lock isFilled={true} size={entropy} />
+                  <Lock isFilled={true} size={lockCount} />
                </div>
 
-               <InputRange passwordLength={passwordLength} setPasswordLength={setPasswordLength} min={8} max={MAX_LENGTH} step={2} />
-
+               <InputRange
+                  value={passwordLength}
+                  setValue={setPasswordLength}
+                  label="Passwortlänge"
+                  min={MIN_LENGTH}
+                  max={MAX_LENGTH}
+                  step={2}
+               />
                <ToggleButton
-                  onClickHandler={activeCount == 1 ? () => setIsLower(true) : () => setIsLower((prev) => !prev)}
+                  onClickHandler={activeCount === 1 ? () => setIsLower(true) : () => setIsLower((prev) => !prev)}
                   state={isLower}
                   textMobile={mobileText[0]}
                   textDesktop={desktopText[0]}
                />
                <ToggleButton
-                  onClickHandler={activeCount == 1 ? () => setIsUpper(true) : () => setIsUpper((prev) => !prev)}
+                  onClickHandler={activeCount === 1 ? () => setIsUpper(true) : () => setIsUpper((prev) => !prev)}
                   state={isUpper}
                   textMobile={mobileText[1]}
                   textDesktop={desktopText[1]}
                />
                <ToggleButton
-                  onClickHandler={activeCount == 1 ? () => setIsNumber(true) : () => setIsNumber((prev) => !prev)}
+                  onClickHandler={activeCount === 1 ? () => setIsNumber(true) : () => setIsNumber((prev) => !prev)}
                   state={isNumber}
                   textMobile={mobileText[2]}
                   textDesktop={desktopText[2]}
                />
                <ToggleButton
-                  onClickHandler={activeCount == 1 ? () => setIsSpecial(true) : () => setIsSpecial((prev) => !prev)}
+                  onClickHandler={activeCount === 1 ? () => setIsSpecial(true) : () => setIsSpecial((prev) => !prev)}
                   state={isSpecial}
                   textMobile={mobileText[3]}
                   textDesktop={desktopText[3]}

@@ -1,44 +1,89 @@
-import "../App.css";
-
+import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
 import { useCallback, useEffect, useState } from "react";
 
-import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
 import CopyGenerateButtons from "../components/CopyGenerateButtons";
 import InputRange from "../components/InputRange";
+import Lock from "../components/Lock";
+import PassphraseInfo from "../components/PassphraseInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
+import { getLockCount, randomInt } from "../utils";
 import words from "../words";
 
-const divider: string[] = ["", "-", "+", "%", "=", "x", "_", "#", "*", "$", "@"];
-const desktopText: string[] = ["Großbuchstaben", "Trennzeichen"];
-const mobileText: string[] = ["ABC", "#+%="];
+const divider: string[] = ["-", "+", "%", "=", "x", "_", "#", "&", "*", "$", "@"];
+const substituteMap: Record<string, string> = { a: "4", e: "3", i: "1", o: "0", s: "5", t: "7" };
+
+const desktopText: string[] = ["Großbuchstaben", "Trennzeichen", "Zahl anhängen", "Ersetzen"];
+const mobileText: string[] = ["ABC", "#&%", "+12", "e→3"];
+
+const MIN_WORDS = 4;
+const MAX_WORDS = 9;
+
+const SUB_CHANCE = 3;
+const SUB_BITS = Math.log2(SUB_CHANCE) - ((SUB_CHANCE - 1) / SUB_CHANCE) * Math.log2(SUB_CHANCE - 1);
+
+function substituteLetters(word: string): { result: string; bits: number } {
+   let result = "";
+   let bits = SUB_BITS;
+
+   for (let i = 0; i < word.length; i++) {
+      const char = word[i];
+      const substitute = substituteMap[char];
+
+      if (i > 0 && substitute) {
+         bits += 1;
+         result += randomInt(SUB_CHANCE) === 0 ? substitute : char; // 1 aus 3 => 33,33%
+      } else {
+         result += char;
+      }
+   }
+
+   return { result, bits };
+}
 
 export default function PassphrasePage() {
    const [isUpper, setIsUpper] = useState<boolean>(true);
    const [isDivider, setIsDivider] = useState<boolean>(true);
-   const [password, setPassword] = useState<string>("password");
-   const [passwordLength, setPasswordLength] = useState<number>(3);
+   const [isNumber, setIsNumber] = useState<boolean>(false);
+   const [passphrase, setPassphrase] = useState<string>("");
+   const [wordCount, setWordCount] = useState<number>(6);
+   const [isSubstitute, setIsSubstitute] = useState<boolean>(false);
    const [isOpenQR, setIsOpenQR] = useState<boolean>(false);
    const [isCopied, setIsCopied] = useState<boolean>(false);
+   const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
+   const [entropyBits, setEntropyBits] = useState<number>(0);
+
+   const lockCount = getLockCount(entropyBits);
 
    const generate: () => void = useCallback(() => {
-      let pw: string = "";
+      let phrase: string = "";
       let word: string = "";
-      let index: number = 0;
+      let bits: number = wordCount * Math.log2(words.length);
+      const numberIndex: number = randomInt(wordCount);
 
-      for (let i = 0; i < passwordLength; i++) {
-         const selectedDivider: number = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % (divider.length - 1)) + 1;
-         index = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % words.length);
-         word = words[index];
+      for (let i = 0; i < wordCount; i++) {
+         const selectedDivider: number = randomInt(divider.length);
+         word = words[randomInt(words.length)];
+         if (isSubstitute) {
+            const substituted = substituteLetters(word);
+            word = substituted.result;
+            bits += substituted.bits;
+         }
          if (isUpper) word = word.charAt(0).toUpperCase() + word.slice(1);
-         if (isDivider && i !== passwordLength - 1) {
-            pw += word + divider[selectedDivider];
+         if (isNumber && i === numberIndex) word += String(randomInt(100)).padStart(2, "0");
+
+         if (isDivider && i !== wordCount - 1) {
+            phrase += word + divider[selectedDivider];
          } else {
-            pw += word;
+            phrase += word;
          }
       }
-      setPassword(pw);
-   }, [isDivider, isUpper, passwordLength]);
+      if (isDivider) bits += (wordCount - 1) * Math.log2(divider.length);
+      if (isNumber) bits += Math.log2(wordCount) + Math.log2(100);
+
+      setPassphrase(phrase);
+      setEntropyBits(bits);
+   }, [isDivider, isNumber, isSubstitute, isUpper, wordCount]);
 
    const handleGenerate: () => void = useCallback(() => {
       let delay: number = 0;
@@ -53,12 +98,22 @@ export default function PassphrasePage() {
 
    async function handleCopy(): Promise<void> {
       try {
-         await navigator.clipboard.writeText(password);
+         await navigator.clipboard.writeText(passphrase);
          setIsCopied(true);
          setTimeout(() => setIsCopied(false), 1200);
       } catch {
          setIsCopied(false);
       }
+   }
+
+   function handleQR() {
+      setIsOpenInfo(false);
+      setIsOpenQR((prev) => !prev);
+   }
+
+   function handleInfo() {
+      setIsOpenQR(false);
+      setIsOpenInfo((prev) => !prev);
    }
 
    useEffect(() => {
@@ -73,39 +128,61 @@ export default function PassphrasePage() {
    return (
       <>
          <div className="top subheading-container">
-            <QrCodeIcon className="info-icon" onClick={() => setIsOpenQR((prev) => !prev)} />
-            <h2>PassphraseGenerator</h2>
-
-            {<InformationCircleIcon className="transparent info-icon" />}
+            <button type="button" className="icon-button" onClick={handleQR} aria-label="QR-Code anzeigen">
+               <QrCodeIcon className="info-icon" />
+            </button>
+            <h2>Passphrasen-Generator</h2>
+            <button type="button" className="icon-button" onClick={handleInfo} aria-label="Informationen anzeigen">
+               <InformationCircleIcon className="info-icon" />
+            </button>
          </div>
-         {isOpenQR && <QR password={password} onClick={() => setIsOpenQR((prev) => !prev)} />}
-         {!isOpenQR && (
+         {isOpenInfo && <PassphraseInfo onClick={handleInfo} />}
+         {isOpenQR && <QR password={passphrase} onClick={handleQR} />}
+         {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
                <div className="card big password passphrase">
-                  <span>{password}</span>
+                  <span>{passphrase}</span>
                </div>
-               <div className="length-container info full">
-                  <span className="length">{passwordLength}</span>
+               <div className="calc-container possible info dark">
+                  <span>{passphrase.length} Zeichen</span>
+               </div>
+               <div className="length-container info">
+                  <span className="length">{wordCount}</span>
+               </div>
+               <div className="entropy-container info dark">
+                  <Lock isFilled={true} size={lockCount} />
+                  <span className="sr-only">Sicherheitsstufe {lockCount} von 5</span>
                </div>
 
-               <InputRange passwordLength={passwordLength} setPasswordLength={setPasswordLength} min={3} max={9} step={1} />
+               <InputRange value={wordCount} setValue={setWordCount} label="Wortanzahl" min={MIN_WORDS} max={MAX_WORDS} step={1} />
+               <div className="toggle-row">
+                  <ToggleButton
+                     onClickHandler={() => setIsUpper((prev) => !prev)}
+                     state={isUpper}
+                     textMobile={mobileText[0]}
+                     textDesktop={desktopText[0]}
+                  />
 
-               <ToggleButton
-                  onClickHandler={() => setIsUpper((prev) => !prev)}
-                  state={isUpper}
-                  textMobile={mobileText[0]}
-                  textDesktop={desktopText[0]}
-                  isPhrase={true}
-               />
+                  <ToggleButton
+                     onClickHandler={() => setIsDivider((prev) => !prev)}
+                     state={isDivider}
+                     textMobile={mobileText[1]}
+                     textDesktop={desktopText[1]}
+                  />
+                  <ToggleButton
+                     onClickHandler={() => setIsNumber((prev) => !prev)}
+                     state={isNumber}
+                     textMobile={mobileText[2]}
+                     textDesktop={desktopText[2]}
+                  />
 
-               <ToggleButton
-                  onClickHandler={() => setIsDivider((prev) => !prev)}
-                  state={isDivider}
-                  textMobile={mobileText[1]}
-                  textDesktop={desktopText[1]}
-                  isPhrase={true}
-               />
-
+                  <ToggleButton
+                     onClickHandler={() => setIsSubstitute((prev) => !prev)}
+                     state={isSubstitute}
+                     textMobile={mobileText[3]}
+                     textDesktop={desktopText[3]}
+                  />
+               </div>
                <CopyGenerateButtons handleCopy={handleCopy} handleGenerate={handleGenerate} isCopied={isCopied} />
             </div>
          )}

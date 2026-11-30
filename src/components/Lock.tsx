@@ -1,28 +1,30 @@
 import { LockClosedIcon, StopIcon } from "@heroicons/react/24/outline";
 
+import { LOCK_THRESHOLDS } from "../utils";
+
 export default function Lock({ isFilled = false, size = 1 }: { isFilled?: boolean; size?: number }) {
-   const fill = 5 - size;
+   const MAX_LOCKS = LOCK_THRESHOLDS.length;
+   const fill = MAX_LOCKS - size;
 
    const lockIcons = [];
    const fillIcons = [];
 
-   let lockColor = "#fff";
+   const WARNING_COLOR = "#ff3b3b";
    let fillColor = "#666";
+   let lockColor = "#fff";
 
-   if (isFilled == true) {
-      if (size == 0) {
-         fillColor = "#ff3b3b";
-      } else if (size == 1) {
-         lockColor = "#ff3b3b";
-      } else if (size > 1 && size < 5) {
-         fillColor = "#666";
-      } else if (size == 5) {
+   if (isFilled) {
+      if (size === 0) {
+         fillColor = WARNING_COLOR;
+      } else if (size === 1) {
+         lockColor = WARNING_COLOR;
+      } else if (size === MAX_LOCKS) {
          lockColor = "var(--on)";
          fillColor = "var(--on)";
       }
    }
 
-   if (isFilled == false) {
+   if (!isFilled) {
       return <LockClosedIcon width="1rem" strokeWidth="2.5px" stroke={lockColor} />;
    } else {
       for (let i = 0; i < size; i++) {

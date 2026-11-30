@@ -1,6 +1,7 @@
 import Accordion from "./Accordion";
 
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { LOCK_THRESHOLDS } from "../utils";
 import Lock from "./Lock";
 
 export default function Info({ onClick }: { onClick: () => void }) {
@@ -9,9 +10,9 @@ export default function Info({ onClick }: { onClick: () => void }) {
          <div className="popup info-container">
             <div className="subheading-container">
                <h2>Informationen zur Nutzung</h2>
-               <div className="x">
-                  <XMarkIcon width="2rem" onClick={onClick} />
-               </div>
+               <button type="button" className="icon-button x" onClick={onClick} aria-label="Schließen">
+                  <XMarkIcon width="2rem" />
+               </button>
             </div>
             <div className="info-text">
                <Accordion title="Mögliche Zeichen">Anzahl der möglichen Zeichen, die ein Passwort enthalten kann.</Accordion>
@@ -28,36 +29,16 @@ export default function Info({ onClick }: { onClick: () => void }) {
                   <div className="lock-info-container">
                      <b>Anzahl Schlösser:</b>
                      <div className="lock-info-container">
-                        <span className="lock-info-row">
-                           <span className="lock-info-icon">
-                              <Lock isFilled={true} size={1} />
-                           </span>
-                           : <span className="lock-info-text">min. 40 Bit</span>
-                        </span>
-                        <span className="lock-info-row">
-                           <span className="lock-info-icon">
-                              <Lock isFilled={true} size={2} />
-                           </span>
-                           : <span className="lock-info-text">min. 72 Bit</span>
-                        </span>
-                        <span className="lock-info-row">
-                           <span className="lock-info-icon">
-                              <Lock isFilled={true} size={3} />
-                           </span>
-                           : <span className="lock-info-text">min. 128 Bit</span>
-                        </span>
-                        <span className="lock-info-row">
-                           <span className="lock-info-icon">
-                              <Lock isFilled={true} size={4} />
-                           </span>
-                           : <span className="lock-info-text">min. 192 Bit</span>
-                        </span>
-                        <span className="lock-info-row">
-                           <span className="lock-info-icon">
-                              <Lock isFilled={true} size={5} />
-                           </span>
-                           : <span className="lock-info-text">min. 256 Bit</span>
-                        </span>
+                        {LOCK_THRESHOLDS.map((threshold, index) => {
+                           return (
+                              <span className="lock-info-row" key={threshold}>
+                                 <span className="lock-info-icon">
+                                    <Lock isFilled={true} size={index + 1} />
+                                 </span>
+                                 : <span className="lock-info-text">min. {threshold} Bit</span>
+                              </span>
+                           );
+                        })}
                      </div>
                   </div>
                   <hr />
@@ -83,8 +64,8 @@ export default function Info({ onClick }: { onClick: () => void }) {
                   Das Passwort kann Zahlen enthalten. <br />
                   Ohne Lookalike/oO0 fehlen die Zahlen <span className="symbol-marker">0 1 5</span> zur besseren Lesbarkeit.
                </Accordion>
-               <Accordion title="Sonderzeichen / ?#%">
-                  Das Passwort kann die Sonderzeichen <span className="symbol-marker">@ # & * = ^ _ ~</span> enthalten. <br />
+               <Accordion title="Sonderzeichen / #&%">
+                  Das Passwort kann die Sonderzeichen <span className="symbol-marker">@ # & % * = ^ _ ~</span> enthalten. <br />
                   Ohne Lookalike/oO0 fehlt das Zeichen <span className="symbol-marker">@</span> zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Lookalike / oO0">

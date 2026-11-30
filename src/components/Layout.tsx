@@ -1,35 +1,29 @@
-import { useMemo } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
-import "../App.css";
-
 export default function Layout() {
-   const location = useLocation();
-   const { pathname } = location;
+   const PASSWORD_PATH = "/";
+   const PASSPHRASE_PATH = "/passphrase";
 
-   const passwordPath = "/";
-   const passphrasePath = "/passphrase";
-
-   const date: number = useMemo(() => {
-      return new Date().getFullYear();
-   }, []);
+   const { pathname } = useLocation();
+   const year = new Date().getFullYear();
 
    return (
       <>
          <nav className="navbar">
             <ul>
-               <li className={pathname == passwordPath ? "active" : ""}>
-                  <NavLink to={passwordPath}>PasswordGenerator</NavLink>
+               <li className={pathname === PASSWORD_PATH ? "active" : ""}>
+                  <NavLink to={PASSWORD_PATH}>Passwort-Generator</NavLink>
                </li>
-               <li className={pathname == passphrasePath ? "active" : ""}>
-                  <NavLink to={passphrasePath}>PassphraseGenerator</NavLink>
+               <li className={pathname === PASSPHRASE_PATH ? "active" : ""}>
+                  <NavLink to={PASSPHRASE_PATH}>Passphrasen-Generator</NavLink>
                </li>
             </ul>
          </nav>
 
          <header className="heading">
-            <img className="shield" src="/shield.svg" alt="Shield Logo"></img>
-            <h1>Shieldpass 3.0 </h1>
+            <img className="shield" src="/shield.svg"></img>
+            <h1>ShieldPass</h1>
+            <img className="shield" src="/shield.svg"></img>
          </header>
 
          <main>
@@ -39,7 +33,7 @@ export default function Layout() {
          </main>
 
          <footer>
-            <p className="copyright">Marcel Stacha &copy;{date}</p>
+            <p className="copyright">Marcel Stacha &copy; {year}</p>
          </footer>
       </>
    );

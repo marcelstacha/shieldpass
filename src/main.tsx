@@ -1,10 +1,12 @@
+import "./App.css";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 
-import Layout from "./components/Layout.tsx";
-import PassphrasePage from "./pages/PassphrasePage.tsx";
-import PasswordPage from "./pages/PasswordPage.tsx";
+import Layout from "./components/Layout";
+import PassphrasePage from "./pages/PassphrasePage";
+import PasswordPage from "./pages/PasswordPage";
 
 createRoot(document.getElementById("root")!).render(
    <StrictMode>
