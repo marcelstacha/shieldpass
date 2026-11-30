@@ -52,6 +52,8 @@ export default function PassphraseInfo({ onClick }: { onClick: () => void }) {
                   <br />
                   wird empfohlen.
                </div>
+               <hr />
+               Passphrasen erreichen höchstens 3 Schlösser. 4 und 5 Schlösser sind nur mit zufälligen Zeichen im Passwort-Generator möglich.
             </Accordion>
             <Accordion title="Großbuchstaben / ABC">
                Die Passphrase beginnt jedes Wort mit einem Großbuchstaben. <br />
@@ -66,7 +68,7 @@ export default function PassphraseInfo({ onClick }: { onClick: () => void }) {
                Damit erfüllt sie Passwortregeln, die eine Zahl verlangen.
             </Accordion>
             <Accordion title="Ersetzen / e→3">
-               Die Passphrase ersetzt einzelne Buchstaben mit einer Wahrscheinlichkeit von 1/3 durch ähnlich aussehende Ziffern.
+               Die Passphrase ersetzt einzelne Buchstaben mit einer Wahrscheinlichkeit von 1/3 (33,33%) durch ähnlich aussehende Ziffern.
                <table className="substitute-table">
                   <tbody>
                      <tr>

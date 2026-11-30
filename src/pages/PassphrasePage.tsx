@@ -17,21 +17,21 @@ const desktopText: string[] = ["Großbuchstaben", "Trennzeichen", "Zahl anhänge
 const mobileText: string[] = ["ABC", "#&%", "+12", "e→3"];
 
 const MIN_WORDS = 4;
-const MAX_WORDS = 9;
+const MAX_WORDS = 18;
 
 const SUB_CHANCE = 3;
 const SUB_BITS = Math.log2(SUB_CHANCE) - ((SUB_CHANCE - 1) / SUB_CHANCE) * Math.log2(SUB_CHANCE - 1);
 
 function substituteLetters(word: string): { result: string; bits: number } {
    let result = "";
-   let bits = SUB_BITS;
+   let bits = 0;
 
    for (let i = 0; i < word.length; i++) {
       const char = word[i];
       const substitute = substituteMap[char];
 
       if (i > 0 && substitute) {
-         bits += 1;
+         bits += SUB_BITS;
          result += randomInt(SUB_CHANCE) === 0 ? substitute : char; // 1 aus 3 => 33,33%
       } else {
          result += char;
@@ -140,7 +140,7 @@ export default function PassphrasePage() {
          {isOpenQR && <QR password={passphrase} onClick={handleQR} />}
          {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
-               <div className="card big password passphrase">
+               <div className="card big output passphrase">
                   <span>{passphrase}</span>
                </div>
                <div className="calc-container possible info dark">

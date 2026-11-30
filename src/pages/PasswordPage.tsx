@@ -113,7 +113,7 @@ export default function PasswordPage() {
          {isOpenQR && <QR password={password} onClick={handleQR} />}
          {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
-               <div className="card big password">
+               <div className="card big output password">
                   <span>{password}</span>
                </div>
 

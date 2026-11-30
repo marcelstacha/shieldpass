@@ -1,107 +1,97 @@
-# Shieldpass 3.0
+# ShieldPass
 
-**Shieldpass 3.0** ist ein clientseitiger Passwort- und Passphrase-Generator auf Basis von React, TypeScript und Vite. Alle Passwörter und Passphrasen werden mithilfe der Web Crypto API (`crypto.getRandomValues`) lokal im Browser erzeugt.
+**ShieldPass** ist ein clientseitiger Passwort- und Passphrasen-Generator auf Basis von React und TypeScript. Alle Passwörter und Passphrasen werden mit der Web Crypto API (`crypto.getRandomValues`) lokal im Browser erzeugt und verlassen das Gerät nicht.
 
 ---
 
-## Funktionsumfang
+## Funktionen
 
-### 1. PasswordGenerator (`/`)
+### Passwort-Generator (`/`)
 
-- **Kryptografisch sichere Zufallszahlen:** Verwendet `crypto.getRandomValues(new Uint32Array(1))` statt `Math.random()`.
-- **Flexible Zeichensätze:** Individuell kombinierbare Zeichengruppen (mindestens eine Gruppe bleibt immer aktiv):
-   - Kleinbuchstaben (`a–z`)
-   - Großbuchstaben (`A–Z`)
-   - Zahlen (`0–9`)
-   - Sonderzeichen (`@#&*=^_~`)
-- **Lookalike-Filter (`oO0`):** Schließt auf Wunsch leicht verwechselbare Zeichen (`O`, `0`, `o`, `1`, `i`, `I`, `l`, `S`, `5`, `s`, `@`) zur besseren Lesbarkeit aus.
-- **Konfigurierbare Länge:** Einstellbar von **8 bis 48 Zeichen** in 2er-Schritten.
-- **Echtzeit-Entropieberechnung:** Berechnet die Passwort-Entropie in Bit über $H = L \cdot \log_2(N)$ und visualisiert die Sicherheitsstufe über eine 5-stufige Schloss-Skala (`< 40 Bit` bis `>= 256 Bit`).
-- **Integrierte Hilfe:** Aufklappbare Informations-Overlays (Akkordeons) erklären Zeichenpools, Entropie-Stufen und die herausgefilterten Lookalike-Zeichen.
+- **Kryptografisch sichere Zufallszahlen** über `crypto.getRandomValues` statt `Math.random()`
+- **Kombinierbare Zeichengruppen**: Kleinbuchstaben, Großbuchstaben, Zahlen und Sonderzeichen (`@ # & % * = ^ _ ~`). Mindestens eine Gruppe bleibt immer aktiv.
+- **Lookalike-Filter**: entfernt auf Wunsch leicht verwechselbare Zeichen (`O 0 o 1 i I l S 5 s @`)
+- **Länge** von 8 bis 48 Zeichen
+- **Entropie in Echtzeit**: Berechnung über `Länge × log₂(mögliche Zeichen)`, dargestellt als 5-stufige Schloss-Skala (ab 40, 72, 128, 192 und 256 Bit)
 
-### 2. PassphraseGenerator (`/passphrase`)
+### Passphrasen-Generator (`/passphrase`)
 
-- **Wortlisten-basierte Passphrasen:** Kombiniert **3 bis 9 englische Wörter** aus einem kuratierten Wortschatz (`src/words.tsx`).
-- **Anpassbare Formatierung:** Optionales Capitalizing der Wortanfänge (`ABC`) sowie zufällige Trennzeichen (`-`, `+`, `%`, `=`, `x`, `_`, `#`, `*`, `$`, `@`).
+- **4 bis 9 Wörter** aus einer kuratierten englischen Wortliste, standardmäßig 6
+- **Großbuchstaben** am Wortanfang
+- **Trennzeichen**: ein zufälliges Zeichen zwischen den Wörtern (`- + % = x _ # & * $ @`)
+- **Zahl anhängen**: eine zweistellige Zahl an einem zufälligen Wort, damit gängige Passwortregeln erfüllt werden
+- **Ersetzen**: Buchstaben werden mit einer Wahrscheinlichkeit von 1/3 durch ähnlich aussehende Ziffern ersetzt (`a→4 e→3 i→1 o→0 s→5 t→7`)
+- **Entropie** aus Wortanzahl und aktiven Optionen, auf derselben Schloss-Skala wie beim Passwort
 
-### 3. Komfort & Export
+### Allgemein
 
-- **1-Klick-Zwischenablage:** Kopiert das generierte Passwort bzw. die Passphrase direkt über die Clipboard API inklusive visuellem Feedback.
-- **QR-Code-Anzeige:** Erzeugt lokal im Browser einen hochauflösenden SVG-QR-Code (`qrcode.react`), um Passwörter schnell auf ein Mobilgerät zu übertragen.
-- **Responsive Design:** Optimiertes 10-Spalten-CSS-Grid für Desktop-, Tablet- und Smartphone-Viewports.
+- **Kopieren** in die Zwischenablage mit visuellem Feedback
+- **QR-Code** zum schnellen Übertragen auf ein Mobilgerät, lokal erzeugt
+- **Info-Overlays** mit aufklappbaren Erklärungen zu allen Optionen und zur Entropie
+- **Barrierefreiheit**: vollständig per Tastatur bedienbar, sichtbare Fokus-Rahmen, `aria-pressed` für Schalter, `aria-expanded` für Akkordeons, Labels für Screenreader
+- **Responsive Design** auf Basis eines 10-spaltigen CSS-Grids
+
+---
+
+## Technische Umsetzung
+
+- **Entropie-Berechnung**: Jede Zufallsentscheidung wird einzeln bewertet. Bei Passwörtern ist das jedes Zeichen, bei Passphrasen jedes Wort, Trennzeichen, die Zahl samt Position und jede Ersetzung.
+- **Gemeinsame Logik** in `utils.ts`: Zufallszahl, Schloss-Stufen und deren Schwellenwerte werden von beiden Generatoren genutzt.
+- **Wiederverwendbare Komponenten** für Schalter, Schieberegler, Akkordeons, Schloss-Skala und QR-Code
+- **Routing** mit React Router und einem gemeinsamen Layout für beide Seiten
 
 ---
 
 ## Tech-Stack
 
-- **Framework:** React 18 & TypeScript
-- **Build-Tool:** Vite 5
-- **Routing:** React Router DOM 7
-- **Icons & Animationen:** Heroicons (`@heroicons/react`), Motion (`motion/react`)
-- **QR-Code-Generierung:** `qrcode.react`
+- React
+- TypeScript
+- Vite
+- React Router
+- Motion (Animationen)
+- Heroicons
+- qrcode.react
 
 ---
 
 ## Projektstruktur
 
 ```text
-Password-Generator/
-├── public/                 # Statische Assets (Schriftarten, Logo, Netlify _redirects)
+shieldpass/
+├── public/                       # Schriftarten, Logo, Netlify-Redirects
 ├── src/
 │   ├── components/
-│   │   ├── Accordion.tsx           # Aufklappbare Info-Sektionen
-│   │   ├── CopyGenerateButtons.tsx # Aktionsbuttons mit Klick-Animation
-│   │   ├── Info.tsx                # Hilfe-Overlay mit Entropie- und Zeichenübersicht
-│   │   ├── InputRange.tsx          # Schieberegler für Passwort-/Wortlänge
-│   │   ├── Layout.tsx              # Navigation, Header, Hauptcontainer und Footer
-│   │   ├── Lock.tsx                # Visuelle 5-Stufen-Entropieanzeige
-│   │   ├── QR.tsx                  # QR-Code-Overlay
-│   │   └── ToggleButton.tsx        # Responsive Umschaltflächen für Optionen
+│   │   ├── Accordion.tsx         # Aufklappbare Info-Einträge
+│   │   ├── CopyGenerateButtons.tsx
+│   │   ├── Info.tsx              # Info-Overlay Passwort
+│   │   ├── InputRange.tsx        # Schieberegler für Länge bzw. Wortanzahl
+│   │   ├── Layout.tsx            # Navigation, Header, Footer
+│   │   ├── Lock.tsx              # Schloss-Skala
+│   │   ├── PassphraseInfo.tsx    # Info-Overlay Passphrase
+│   │   ├── QR.tsx                # QR-Code-Overlay
+│   │   └── ToggleButton.tsx      # Schalter für Optionen
 │   ├── pages/
-│   │   ├── PasswordPage.tsx        # Hauptansicht: Passwort-Generator
-│   │   └── PassphrasePage.tsx      # Unterseite: Passphrase-Generator
-│   ├── App.css                     # Globales Styling, Grid-Layout und Breakpoints
-│   ├── main.tsx                    # Einstiegspunkt & Routing-Konfiguration
-│   └── words.tsx                   # Wortliste für den Passphrase-Generator
+│   │   ├── PasswordPage.tsx
+│   │   └── PassphrasePage.tsx
+│   ├── App.css
+│   ├── main.tsx                  # Einstiegspunkt und Routing
+│   ├── utils.ts                  # Zufallszahl und Entropie-Stufen
+│   └── words.ts                  # Wortliste
 ├── index.html
-├── package.json
-└── vite.config.ts
+└── package.json
 ```
 
 ---
 
-## Installation & Lokale Entwicklung
+## Installation
 
-### Voraussetzungen
+```bash
+npm install
+npm run dev
+```
 
-- Node.js (Version 18 oder neuer)
-- npm
+Produktions-Build:
 
-### Schritte
-
-1. **Abhängigkeiten installieren:**
-
-   ```bash
-   npm install
-   ```
-
-2. **Entwicklungsserver starten:**
-
-   ```bash
-   npm run dev
-   ```
-
-   Die Anwendung ist anschließend lokal (sowie im lokalen Netzwerk via `--host`) erreichbar.
-
-3. **Produktions-Build erstellen:**
-
-   ```bash
-   npm run build
-   ```
-
-   Erzeugt das optimierte Bundle im Ordner `dist/`.
-
-4. **Code-Qualität prüfen (ESLint):**
-   ```bash
-   npm run lint
-   ```
+```bash
+npm run build
+```
