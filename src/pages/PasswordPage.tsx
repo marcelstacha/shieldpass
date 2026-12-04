@@ -20,6 +20,12 @@ const mobileText: string[] = ["abc", "ABC", "123", "#&%", "oO0"];
 const MIN_LENGTH = 8;
 const MAX_LENGTH = 48;
 
+function insertRandomSymbol(generatedPasswordArray: string[], group: string) {
+   const index = randomInt(generatedPasswordArray.length + 1);
+   const newSymbol = group.charAt(randomInt(group.length));
+   generatedPasswordArray.splice(index, 0, newSymbol);
+}
+
 export default function PasswordPage() {
    const [isLower, setIsLower] = useState<boolean>(true);
    const [isUpper, setIsUpper] = useState<boolean>(true);
@@ -30,11 +36,8 @@ export default function PasswordPage() {
    const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
    const [isOpenQR, setIsOpenQR] = useState<boolean>(false);
 
-   const [displayPassword, setDisplayPassword] = useState<string>("");
    const [password, setPassword] = useState<string>("");
    const [passwordLength, setPasswordLength] = useState<number>(16);
-
-   const activeCount: number = Number(isLower) + Number(isUpper) + Number(isNumber) + Number(isSpecial);
    const [isCopied, setIsCopied] = useState<boolean>(false);
 
    const variant = isLookalike ? "all" : "readable";
@@ -49,18 +52,33 @@ export default function PasswordPage() {
    const entropyBits = passwordLength * Math.log2(symbols.length);
    const lockCount = getLockCount(entropyBits);
 
+   const symbolGroupCount: number = Number(isLower) + Number(isUpper) + Number(isNumber) + Number(isSpecial);
+
    const generate: () => void = useCallback(() => {
       let generatedPassword = "";
 
-      for (let i = 0; i < passwordLength; i++) {
+      for (let i = 0; i < passwordLength - symbolGroupCount; i++) {
          generatedPassword += symbols.charAt(randomInt(symbols.length));
       }
 
-      setDisplayPassword(generatedPassword);
-      if (generatedPassword.split("").some((character) => LOWERCASE.all.includes(character))) {
-         setPassword(generatedPassword);
+      const generatedPasswordArray: string[] = generatedPassword.split("");
+
+      if (isLower) {
+         insertRandomSymbol(generatedPasswordArray, LOWERCASE[variant]);
       }
-   }, [passwordLength, symbols]);
+      if (isUpper) {
+         insertRandomSymbol(generatedPasswordArray, UPPERCASE[variant]);
+      }
+      if (isNumber) {
+         insertRandomSymbol(generatedPasswordArray, NUMBERS[variant]);
+      }
+      if (isSpecial) {
+         insertRandomSymbol(generatedPasswordArray, SPECIAL[variant]);
+      }
+
+      generatedPassword = generatedPasswordArray.join("");
+      setPassword(generatedPassword);
+   }, [isLower, isNumber, isSpecial, isUpper, passwordLength, symbolGroupCount, symbols, variant]);
 
    async function handleCopy(): Promise<void> {
       try {
@@ -118,7 +136,7 @@ export default function PasswordPage() {
          {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
                <div className="card big output password">
-                  <span>{displayPassword}</span>
+                  <span>{password}</span>
                </div>
 
                <div className="calc-container possible info dark">
@@ -142,25 +160,25 @@ export default function PasswordPage() {
                   step={2}
                />
                <ToggleButton
-                  onClickHandler={activeCount === 1 ? () => setIsLower(true) : () => setIsLower((prev) => !prev)}
+                  onClickHandler={symbolGroupCount === 1 ? () => setIsLower(true) : () => setIsLower((prev) => !prev)}
                   state={isLower}
                   textMobile={mobileText[0]}
                   textDesktop={desktopText[0]}
                />
                <ToggleButton
-                  onClickHandler={activeCount === 1 ? () => setIsUpper(true) : () => setIsUpper((prev) => !prev)}
+                  onClickHandler={symbolGroupCount === 1 ? () => setIsUpper(true) : () => setIsUpper((prev) => !prev)}
                   state={isUpper}
                   textMobile={mobileText[1]}
                   textDesktop={desktopText[1]}
                />
                <ToggleButton
-                  onClickHandler={activeCount === 1 ? () => setIsNumber(true) : () => setIsNumber((prev) => !prev)}
+                  onClickHandler={symbolGroupCount === 1 ? () => setIsNumber(true) : () => setIsNumber((prev) => !prev)}
                   state={isNumber}
                   textMobile={mobileText[2]}
                   textDesktop={desktopText[2]}
                />
                <ToggleButton
-                  onClickHandler={activeCount === 1 ? () => setIsSpecial(true) : () => setIsSpecial((prev) => !prev)}
+                  onClickHandler={symbolGroupCount === 1 ? () => setIsSpecial(true) : () => setIsSpecial((prev) => !prev)}
                   state={isSpecial}
                   textMobile={mobileText[3]}
                   textDesktop={desktopText[3]}
