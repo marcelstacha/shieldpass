@@ -1,5 +1,5 @@
 import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import CopyGenerateButtons from "../components/CopyGenerateButtons";
 import InputRange from "../components/InputRange";
@@ -39,6 +39,8 @@ export default function PasswordPage() {
    const [password, setPassword] = useState<string>("");
    const [passwordLength, setPasswordLength] = useState<number>(16);
    const [isCopied, setIsCopied] = useState<boolean>(false);
+
+   const intervalId = useRef<number | undefined>(undefined);
 
    const variant = isLookalike ? "all" : "readable";
 
@@ -81,6 +83,7 @@ export default function PasswordPage() {
    }, [isLower, isNumber, isSpecial, isUpper, passwordLength, symbolGroupCount, symbols, variant]);
 
    async function handleCopy(): Promise<void> {
+      clearInterval(intervalId.current);
       try {
          await navigator.clipboard.writeText(password);
          setIsCopied(true);
@@ -91,14 +94,14 @@ export default function PasswordPage() {
    }
 
    function handleGenerate(): void {
-      let delay: number = 0;
+      clearInterval(intervalId.current);
+      let count = 0;
 
-      for (let i = 0; i < 14; i++) {
-         setTimeout(() => {
-            generate();
-         }, delay);
-         delay += 45;
-      }
+      intervalId.current = window.setInterval(() => {
+         generate();
+         count++;
+         if (count === 14) clearInterval(intervalId.current);
+      }, 40); // 40ms pausen, 14 x = 560ms
    }
 
    function handleQR() {
@@ -112,11 +115,13 @@ export default function PasswordPage() {
    }
 
    useEffect(() => {
+      clearInterval(intervalId.current);
       generate();
    }, [generate]);
 
    useEffect(() => {
       handleGenerate();
+      return () => clearInterval(intervalId.current);
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
