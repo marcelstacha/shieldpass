@@ -14,7 +14,7 @@ const UPPERCASE = { all: LOWERCASE.all.toUpperCase(), readable: LOWERCASE.readab
 const NUMBERS = { all: "0123456789", readable: "2346789" };
 const SPECIAL = { all: "@#&%*=^_~", readable: "#&*%=^_~" };
 
-const desktopText: string[] = ["Kleinbuchstaben", "Großbuchstaben", "Zahlen", "Sonderzeichen", "Lookalike"];
+const desktopText: string[] = ["Kleinbuchstaben", "Großbuchstaben", "Ziffern", "Sonderzeichen", "Lookalike"];
 const mobileText: string[] = ["abc", "ABC", "123", "#&%", "oO0"];
 
 const MIN_LENGTH = 8;

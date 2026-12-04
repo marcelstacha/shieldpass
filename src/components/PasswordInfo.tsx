@@ -51,25 +51,27 @@ export default function PasswordInfo({ onClick }: { onClick: () => void }) {
                   </div>
                </Accordion>
                <Accordion title="Kleinbuchstaben / abc">
-                  Das Passwort kann Kleinbuchstaben enthalten. <br />
+                  Das Passwort soll Kleinbuchstaben enthalten. <br />
                   Ohne Lookalike/oO0 fehlen die Buchstaben
                   <span className="symbol-marker">o i l s</span>
                   zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Großbuchstaben / ABC">
-                  Das Passwort kann Großbuchstaben enthalten. <br />
+                  Das Passwort soll Großbuchstaben enthalten. <br />
                   Ohne Lookalike/oO0 fehlen die Buchstaben <span className="symbol-marker">O I S</span> zur besseren Lesbarkeit.
                </Accordion>
-               <Accordion title="Zahlen / 123">
-                  Das Passwort kann Zahlen enthalten. <br />
-                  Ohne Lookalike/oO0 fehlen die Zahlen <span className="symbol-marker">0 1 5</span> zur besseren Lesbarkeit.
+               <Accordion title="Ziffern / 123">
+                  Das Passwort soll Ziffern enthalten. <br />
+                  Ohne Lookalike/oO0 fehlen die Ziffern <span className="symbol-marker">0 1 5</span> zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Sonderzeichen / #&%">
-                  Das Passwort kann die Sonderzeichen <span className="symbol-marker">@ # & % * = ^ _ ~</span> enthalten. <br />
+                  Das Passwort soll Sonderzeichen enthalten.
+                  <br />
+                  Mögliche Sonderzeichen: <span className="symbol-marker">@ # & % * = ^ _ ~</span>. <br />
                   Ohne Lookalike/oO0 fehlt das Zeichen <span className="symbol-marker">@</span> zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Lookalike / oO0">
-                  Das Passwort kann Zeichen enthalten, die anderen Zeichen ähneln können. <br />
+                  Das Passwort darf Zeichen enthalten, die anderen Zeichen ähneln können. <br />
                   Zeichen: <span className="symbol-marker">O 0 o 1 i I l S 5 s @</span>
                </Accordion>
             </div>
