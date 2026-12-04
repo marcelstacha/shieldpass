@@ -61,7 +61,7 @@ export default function PassphraseInfo({ onClick }: { onClick: () => void }) {
             </Accordion>
             <Accordion title="Trennzeichen / #&%">
                Die Passphrase trennt die Wörter jeweils durch ein zufälliges Zeichen. <br />
-               Zeichen: <span className="symbol-marker">- + % = x _ # & * $ @</span>
+               Zeichen: <span className="symbol-marker">+ % = x _ # & * $ @</span>
             </Accordion>
             <Accordion title="Zahl anhängen / +12">
                Die Passphrase erhält an einem zufälligen Wort eine zweistellige Zahl. <br />

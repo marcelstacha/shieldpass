@@ -4,7 +4,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { LOCK_THRESHOLDS } from "../utils";
 import Lock from "./Lock";
 
-export default function Info({ onClick }: { onClick: () => void }) {
+export default function PasswordInfo({ onClick }: { onClick: () => void }) {
    return (
       <>
          <div className="popup info-container">

@@ -18,7 +18,7 @@
 
 - **4 bis 9 Wörter** aus einer kuratierten englischen Wortliste, standardmäßig 6
 - **Großbuchstaben** am Wortanfang
-- **Trennzeichen**: ein zufälliges Zeichen zwischen den Wörtern (`- + % = x _ # & * $ @`)
+- **Trennzeichen**: ein zufälliges Zeichen zwischen den Wörtern (`+ % = x _ # & * $ @`)
 - **Zahl anhängen**: eine zweistellige Zahl an einem zufälligen Wort, damit gängige Passwortregeln erfüllt werden
 - **Ersetzen**: Buchstaben werden mit einer Wahrscheinlichkeit von 1/3 durch ähnlich aussehende Ziffern ersetzt (`a→4 e→3 i→1 o→0 s→5 t→7`)
 - **Entropie** aus Wortanzahl und aktiven Optionen, auf derselben Schloss-Skala wie beim Passwort

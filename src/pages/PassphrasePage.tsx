@@ -10,14 +10,14 @@ import ToggleButton from "../components/ToggleButton";
 import { getLockCount, randomInt } from "../utils";
 import words from "../words";
 
-const divider: string[] = ["-", "+", "%", "=", "x", "_", "#", "&", "*", "$", "@"];
+const divider: string[] = ["+", "%", "=", "x", "_", "#", "&", "*", "$", "@"];
 const substituteMap: Record<string, string> = { a: "4", e: "3", i: "1", o: "0", s: "5", t: "7" };
 
 const desktopText: string[] = ["Großbuchstaben", "Trennzeichen", "Zahl anhängen", "Ersetzen"];
 const mobileText: string[] = ["ABC", "#&%", "+12", "e→3"];
 
 const MIN_WORDS = 4;
-const MAX_WORDS = 18;
+const MAX_WORDS = 9;
 
 const SUB_CHANCE = 3;
 const SUB_BITS = Math.log2(SUB_CHANCE) - ((SUB_CHANCE - 1) / SUB_CHANCE) * Math.log2(SUB_CHANCE - 1);

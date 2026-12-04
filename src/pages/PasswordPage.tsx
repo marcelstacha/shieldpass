@@ -2,9 +2,9 @@ import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
 import { useCallback, useEffect, useState } from "react";
 
 import CopyGenerateButtons from "../components/CopyGenerateButtons";
-import Info from "../components/Info";
 import InputRange from "../components/InputRange";
 import Lock from "../components/Lock";
+import Info from "../components/PasswordInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
 import { getLockCount, randomInt } from "../utils";
@@ -30,6 +30,7 @@ export default function PasswordPage() {
    const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
    const [isOpenQR, setIsOpenQR] = useState<boolean>(false);
 
+   const [displayPassword, setDisplayPassword] = useState<string>("");
    const [password, setPassword] = useState<string>("");
    const [passwordLength, setPasswordLength] = useState<number>(16);
 
@@ -55,7 +56,10 @@ export default function PasswordPage() {
          generatedPassword += symbols.charAt(randomInt(symbols.length));
       }
 
-      setPassword(generatedPassword);
+      setDisplayPassword(generatedPassword);
+      if (generatedPassword.split("").some((character) => LOWERCASE.all.includes(character))) {
+         setPassword(generatedPassword);
+      }
    }, [passwordLength, symbols]);
 
    async function handleCopy(): Promise<void> {
@@ -114,7 +118,7 @@ export default function PasswordPage() {
          {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
                <div className="card big output password">
-                  <span>{password}</span>
+                  <span>{displayPassword}</span>
                </div>
 
                <div className="calc-container possible info dark">
