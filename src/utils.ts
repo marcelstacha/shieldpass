@@ -5,10 +5,39 @@ export function randomInt(max: number): number {
 }
 
 export function getLockCount(bits: number): number {
-   if (bits >= 256) return 5;
-   if (bits >= 192) return 4;
-   if (bits >= 128) return 3;
-   if (bits >= 72) return 2;
-   if (bits >= 40) return 1;
-   return 0;
+   for (let i = 0; i <= LOCK_THRESHOLDS.length - 1; i++) {
+      if (bits < LOCK_THRESHOLDS[i]) return i;
+   }
+
+   return LOCK_THRESHOLDS.length;
+}
+
+export function startGenerateAnimation(
+   generate: () => void,
+   intervalId: { current: number | undefined },
+   animationSteps = 14,
+   animationDelay = 40
+): void {
+   clearInterval(intervalId.current);
+   let count = 0;
+
+   intervalId.current = window.setInterval(() => {
+      generate();
+      count++;
+      if (count === animationSteps) clearInterval(intervalId.current);
+   }, animationDelay); // 40ms pausen, 14 x = 560ms
+}
+
+export function stopGenerateAnimation(intervalId: { current: number | undefined }): void {
+   clearInterval(intervalId.current);
+}
+
+export async function copyToClipboard(text: string, setIsCopied: (value: boolean) => void): Promise<void> {
+   try {
+      await navigator.clipboard.writeText(text);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 1200);
+   } catch {
+      setIsCopied(false);
+   }
 }

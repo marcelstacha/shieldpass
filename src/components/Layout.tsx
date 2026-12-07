@@ -33,9 +33,11 @@ export default function Layout() {
          </main>
 
          <footer>
-            <span className="right copyright fiftyfooter">Marcel Stacha &copy; {year}</span>
-            <span className="left fiftyfooter">
-               <a href="https://www.eff.org/dice">Wortliste (eff.org)</a>
+            <span className="right copyright footer-half">Marcel Stacha &copy; {year}</span>
+            <span className="left footer-half">
+               <a target="_blank" rel="noopener" href="https://www.eff.org/dice">
+                  Wortliste (eff.org)
+               </a>
             </span>
          </footer>
       </>

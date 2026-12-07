@@ -1,5 +1,5 @@
 import { InformationCircleIcon, QrCodeIcon } from "@heroicons/react/24/outline";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import CopyGenerateButtons from "../components/CopyGenerateButtons";
 import InputRange from "../components/InputRange";
@@ -7,7 +7,7 @@ import Lock from "../components/Lock";
 import PassphraseInfo from "../components/PassphraseInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
-import { getLockCount, randomInt } from "../utils";
+import { copyToClipboard, getLockCount, randomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
 import words from "../words";
 
 const divider: string[] = ["+", "%", "=", "x", "_", "#", "&", "*", "$", "@"];
@@ -52,6 +52,7 @@ export default function PassphrasePage() {
    const [isCopied, setIsCopied] = useState<boolean>(false);
    const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
    const [entropyBits, setEntropyBits] = useState<number>(0);
+   const intervalId = useRef<number | undefined>(undefined);
 
    const lockCount = getLockCount(entropyBits);
 
@@ -85,25 +86,13 @@ export default function PassphrasePage() {
       setEntropyBits(bits);
    }, [isDivider, isNumber, isSubstitute, isUpper, wordCount]);
 
-   const handleGenerate: () => void = useCallback(() => {
-      let delay: number = 0;
+   function handleGenerate(): void {
+      startGenerateAnimation(generate, intervalId);
+   }
 
-      for (let i = 0; i < 13; i++) {
-         setTimeout(() => {
-            generate();
-         }, delay);
-         delay += 50;
-      }
-   }, [generate]);
-
-   async function handleCopy(): Promise<void> {
-      try {
-         await navigator.clipboard.writeText(passphrase);
-         setIsCopied(true);
-         setTimeout(() => setIsCopied(false), 1200);
-      } catch {
-         setIsCopied(false);
-      }
+   function handleCopy() {
+      stopGenerateAnimation(intervalId);
+      copyToClipboard(passphrase, setIsCopied);
    }
 
    function handleQR() {
@@ -117,11 +106,14 @@ export default function PassphrasePage() {
    }
 
    useEffect(() => {
+      stopGenerateAnimation(intervalId);
+
       generate();
    }, [generate]);
 
    useEffect(() => {
       handleGenerate();
+      return () => stopGenerateAnimation(intervalId);
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 

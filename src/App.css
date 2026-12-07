@@ -108,7 +108,7 @@ button {
 }
 
 .popup {
-   padding: 0 1rem 1rem 1rem;
+   padding: 0 var(--wrapper-padding) var(--wrapper-padding) var(--wrapper-padding);
    position: relative;
    margin: auto;
    background: var(--dark2);
@@ -289,11 +289,6 @@ hr {
    border-color: var(--dark2);
 }
 
-.info-title {
-   display: flex;
-   gap: 8px;
-}
-
 .heading {
    font-size: 46pt;
    display: flex;
@@ -302,11 +297,12 @@ hr {
    padding: 2rem 0 2.25rem 0;
    gap: 0.33rem;
    align-items: center;
+   transition: all 0.2s linear;
 }
 
 .shield {
    width: 4.6rem;
-   transition: all 0.4s linear;
+   transition: all 0.2s linear;
 }
 
 h1 {
@@ -316,7 +312,6 @@ h1 {
    -webkit-background-clip: text;
    -webkit-text-fill-color: transparent;
    background-clip: text;
-   transition: all 0.4s linear;
    opacity: 1;
 }
 
@@ -324,13 +319,23 @@ h2 {
    margin: 0;
    font-size: 16pt;
    font-weight: 500;
-   color: rgb(191, 191, 191);
+   color: hsl(0, 0%, 85%);
    transition: all 0.4s linear;
 }
 
-h5 {
+.info-title {
    margin: 0;
-   font-size: 1.3rem;
+   font-weight: 700;
+   color: hsl(0, 0%, 75%);
+   transition: all 0.4s linear;
+   font-size: 14pt;
+}
+
+.info-paragraph {
+   margin-top: 0.5rem;
+   line-height: 1.6;
+   font-size: 1.2rem;
+   color: hsl(0, 0%, 80%);
 }
 
 input {
@@ -441,7 +446,7 @@ footer {
    margin-top: 2rem;
 }
 
-.fiftyfooter {
+.footer-half {
    width: 100%;
 }
 
@@ -499,12 +504,6 @@ footer {
 
 .info-text-icon-row {
    text-align: center;
-}
-
-.info-paragraph {
-   margin-top: 0.5rem;
-   line-height: 1.6;
-   font-size: 1.2rem;
 }
 
 .possible {
@@ -834,10 +833,6 @@ footer {
       width: 3.3rem;
    }
 
-   .popup {
-      padding: var(--wrapper-padding);
-   }
-
    .card.big {
       height: 300px;
    }
@@ -862,7 +857,7 @@ footer {
    }
 
    .navbar {
-      font-size: 0.8rem;
+      font-size: 0.9rem;
    }
 
    .heading {
@@ -879,12 +874,15 @@ footer {
       padding: 0 20px;
    }
 
-   .heading {
-      padding: 0.75rem 0 2rem 0;
-   }
-
    .lock-info-row {
       width: 12rem;
+   }
+
+   .heading {
+      font-size: 3.3em;
+   }
+   .shield {
+      width: 2.6rem;
    }
 
    footer {
@@ -892,28 +890,12 @@ footer {
       margin-top: 32px;
    }
 
-   .navbar ul {
-      gap: 12px;
-   }
-
    li a {
       font-size: 0.8em;
    }
 
-   li {
-      padding: 0;
-   }
-
-   h1 {
-      font-size: 0.7em;
-   }
-
    .navbar {
       font-size: 1em;
-   }
-
-   .shield {
-      width: 2.1rem;
    }
 
    .smallest {
@@ -967,10 +949,6 @@ footer {
       font-size: 1rem;
    }
 
-   .subheading-container h2 {
-      font-size: 11pt;
-   }
-
    .wrapper {
       border-radius: var(--wrapper-radius);
    }
@@ -987,7 +965,7 @@ footer {
 
    .wrapper,
    .popup {
-      padding: 0.5rem;
+      padding: 0 0.5rem 0.5rem 0.5rem;
    }
 
    footer {
@@ -995,8 +973,8 @@ footer {
       margin-top: 32px;
    }
 
-   h5 {
-      font-size: 1rem;
+   .info-title {
+      font-size: 1.1rem;
    }
    .heading {
       padding: 0 0 1.5rem 0;
@@ -1073,5 +1051,8 @@ footer {
 
    .chevron svg {
       width: 1.1rem;
+   }
+   .top {
+      padding: 1rem;
    }
 }

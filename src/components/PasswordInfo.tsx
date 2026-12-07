@@ -51,21 +51,21 @@ export default function PasswordInfo({ onClick }: { onClick: () => void }) {
                   </div>
                </Accordion>
                <Accordion title="Kleinbuchstaben / abc">
-                  Das Passwort soll Kleinbuchstaben enthalten. <br />
+                  Das Passwort enthält mindestens einen Kleinbuchstaben. <br />
                   Ohne Lookalike/oO0 fehlen die Buchstaben
                   <span className="symbol-marker">o i l s</span>
                   zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Großbuchstaben / ABC">
-                  Das Passwort soll Großbuchstaben enthalten. <br />
+                  Das Passwort enthält mindestens einen Großbuchstaben. <br />
                   Ohne Lookalike/oO0 fehlen die Buchstaben <span className="symbol-marker">O I S</span> zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Ziffern / 123">
-                  Das Passwort soll Ziffern enthalten. <br />
+                  Das Passwort enthält mindestens eine Ziffer. <br />
                   Ohne Lookalike/oO0 fehlen die Ziffern <span className="symbol-marker">0 1 5</span> zur besseren Lesbarkeit.
                </Accordion>
                <Accordion title="Sonderzeichen / #&%">
-                  Das Passwort soll Sonderzeichen enthalten.
+                  Das Passwort enthält mindestens ein Sonderzeichen.
                   <br />
                   Mögliche Sonderzeichen: <span className="symbol-marker">@ # & % * = ^ _ ~</span>. <br />
                   Ohne Lookalike/oO0 fehlt das Zeichen <span className="symbol-marker">@</span> zur besseren Lesbarkeit.

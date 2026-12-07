@@ -7,12 +7,12 @@ export default function Accordion({ title, children }: { title: string | ReactNo
 
    return (
       <div className={`accordion ${isOpen ? "active-accordion" : ""}`}>
-         <h5 className="info-title">
+         <h3 className="info-title">
             <button type="button" className="accordion-button" aria-expanded={isOpen} onClick={() => setIsOpen((prev) => !prev)}>
                {title}
                <span className="chevron">{isOpen ? <ChevronUpIcon width="1.5rem" /> : <ChevronDownIcon width="1.5rem" />}</span>
             </button>
-         </h5>
+         </h3>
 
          <AnimatePresence>
             {isOpen && (

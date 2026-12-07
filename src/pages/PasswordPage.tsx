@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import CopyGenerateButtons from "../components/CopyGenerateButtons";
 import InputRange from "../components/InputRange";
 import Lock from "../components/Lock";
-import Info from "../components/PasswordInfo";
+import PasswordInfo from "../components/PasswordInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
-import { getLockCount, randomInt } from "../utils";
+import { copyToClipboard, getLockCount, randomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
 
 const LOWERCASE = { all: "abcdefghijklmnopqrstuvwxyz", readable: "abcdefghjkmnpqrtuvwxyz" };
 const UPPERCASE = { all: LOWERCASE.all.toUpperCase(), readable: LOWERCASE.readable.toUpperCase().concat("L") };
@@ -82,28 +82,14 @@ export default function PasswordPage() {
       setPassword(generatedPassword);
    }, [isLower, isNumber, isSpecial, isUpper, passwordLength, symbolGroupCount, symbols, variant]);
 
-   async function handleCopy(): Promise<void> {
-      clearInterval(intervalId.current);
-      try {
-         await navigator.clipboard.writeText(password);
-         setIsCopied(true);
-         setTimeout(() => setIsCopied(false), 1200);
-      } catch {
-         setIsCopied(false);
-      }
-   }
-
    function handleGenerate(): void {
-      clearInterval(intervalId.current);
-      let count = 0;
-
-      intervalId.current = window.setInterval(() => {
-         generate();
-         count++;
-         if (count === 14) clearInterval(intervalId.current);
-      }, 40); // 40ms pausen, 14 x = 560ms
+      startGenerateAnimation(generate, intervalId);
    }
 
+   function handleCopy() {
+      stopGenerateAnimation(intervalId);
+      copyToClipboard(password, setIsCopied);
+   }
    function handleQR() {
       setIsOpenInfo(false);
       setIsOpenQR((prev) => !prev);
@@ -115,13 +101,13 @@ export default function PasswordPage() {
    }
 
    useEffect(() => {
-      clearInterval(intervalId.current);
+      stopGenerateAnimation(intervalId);
       generate();
    }, [generate]);
 
    useEffect(() => {
       handleGenerate();
-      return () => clearInterval(intervalId.current);
+      return () => stopGenerateAnimation(intervalId);
       // eslint-disable-next-line react-hooks/exhaustive-deps
    }, []);
 
@@ -136,7 +122,7 @@ export default function PasswordPage() {
                <InformationCircleIcon className="info-icon" />
             </button>
          </div>
-         {isOpenInfo && <Info onClick={handleInfo} />}
+         {isOpenInfo && <PasswordInfo onClick={handleInfo} />}
          {isOpenQR && <QR password={password} onClick={handleQR} />}
          {!isOpenInfo && !isOpenQR && (
             <div className="card-container">
@@ -153,7 +139,7 @@ export default function PasswordPage() {
                   <span className="length">{passwordLength}</span>
                </div>
                <div className="entropy-container info dark">
-                  <Lock isFilled={true} size={lockCount} />
+                  <Lock showScale={true} lockCount={lockCount} />
                </div>
 
                <InputRange

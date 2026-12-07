@@ -2,9 +2,9 @@ import { LockClosedIcon, StopIcon } from "@heroicons/react/24/outline";
 
 import { LOCK_THRESHOLDS } from "../utils";
 
-export default function Lock({ isFilled = false, size = 1 }: { isFilled?: boolean; size?: number }) {
+export default function Lock({ showScale = false, lockCount = 1 }: { showScale?: boolean; lockCount?: number }) {
    const MAX_LOCKS = LOCK_THRESHOLDS.length;
-   const fill = MAX_LOCKS - size;
+   const fill = MAX_LOCKS - lockCount;
 
    const lockIcons = [];
    const fillIcons = [];
@@ -13,21 +13,21 @@ export default function Lock({ isFilled = false, size = 1 }: { isFilled?: boolea
    let fillColor = "#666";
    let lockColor = "#fff";
 
-   if (isFilled) {
-      if (size === 0) {
+   if (showScale) {
+      if (lockCount === 0) {
          fillColor = WARNING_COLOR;
-      } else if (size === 1) {
+      } else if (lockCount === 1) {
          lockColor = WARNING_COLOR;
-      } else if (size === MAX_LOCKS) {
+      } else if (lockCount === MAX_LOCKS) {
          lockColor = "var(--on)";
          fillColor = "var(--on)";
       }
    }
 
-   if (!isFilled) {
+   if (!showScale) {
       return <LockClosedIcon width="1rem" strokeWidth="2.5px" stroke={lockColor} />;
    } else {
-      for (let i = 0; i < size; i++) {
+      for (let i = 0; i < lockCount; i++) {
          lockIcons.push(<LockClosedIcon key={`lock${i}`} width="1rem" strokeWidth="2.5px" stroke={lockColor} />);
       }
       for (let i = 0; i < fill; i++) {
