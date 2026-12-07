@@ -50,6 +50,7 @@ export default function PassphrasePage() {
    const [isSubstitute, setIsSubstitute] = useState<boolean>(false);
    const [isOpenQR, setIsOpenQR] = useState<boolean>(false);
    const [isCopied, setIsCopied] = useState<boolean>(false);
+   const [isCopyFailed, setIsCopyFailed] = useState<boolean>(false);
    const [isOpenInfo, setIsOpenInfo] = useState<boolean>(false);
    const [entropyBits, setEntropyBits] = useState<number>(0);
    const intervalId = useRef<number | undefined>(undefined);
@@ -92,7 +93,7 @@ export default function PassphrasePage() {
 
    function handleCopy() {
       stopGenerateAnimation(intervalId);
-      copyToClipboard(passphrase, setIsCopied);
+      copyToClipboard(passphrase, setIsCopied, setIsCopyFailed);
    }
 
    function handleQR() {
@@ -142,7 +143,7 @@ export default function PassphrasePage() {
                   <span className="length">{wordCount}</span>
                </div>
                <div className="entropy-container info dark">
-                  <Lock isFilled={true} size={lockCount} />
+                  <Lock showScale={true} lockCount={lockCount} />
                   <span className="sr-only">Sicherheitsstufe {lockCount} von 5</span>
                </div>
 
@@ -175,7 +176,7 @@ export default function PassphrasePage() {
                      textDesktop={desktopText[3]}
                   />
                </div>
-               <CopyGenerateButtons handleCopy={handleCopy} handleGenerate={handleGenerate} isCopied={isCopied} />
+               <CopyGenerateButtons handleCopy={handleCopy} handleGenerate={handleGenerate} isCopied={isCopied} isCopyFailed={isCopyFailed} />
             </div>
          )}
       </>

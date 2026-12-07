@@ -33,7 +33,7 @@ export default function PasswordInfo({ onClick }: { onClick: () => void }) {
                            return (
                               <span className="lock-info-row" key={threshold}>
                                  <span className="lock-info-icon">
-                                    <Lock isFilled={true} size={index + 1} />
+                                    <Lock showScale={true} lockCount={index + 1} />
                                  </span>
                                  : <span className="lock-info-text">min. {threshold} Bit</span>
                               </span>
@@ -45,7 +45,7 @@ export default function PasswordInfo({ onClick }: { onClick: () => void }) {
                   <div className="info-text-icon-row">
                      Ein Passwort mit mindestens
                      <br />
-                     <Lock isFilled={true} size={2} />
+                     <Lock showScale={true} lockCount={2} />
                      <br />
                      wird empfohlen.
                   </div>

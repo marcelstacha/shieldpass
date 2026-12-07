@@ -39,7 +39,7 @@ export default function PasswordPage() {
    const [password, setPassword] = useState<string>("");
    const [passwordLength, setPasswordLength] = useState<number>(16);
    const [isCopied, setIsCopied] = useState<boolean>(false);
-
+   const [isCopyFailed, setIsCopyFailed] = useState<boolean>(false);
    const intervalId = useRef<number | undefined>(undefined);
 
    const variant = isLookalike ? "all" : "readable";
@@ -88,7 +88,7 @@ export default function PasswordPage() {
 
    function handleCopy() {
       stopGenerateAnimation(intervalId);
-      copyToClipboard(password, setIsCopied);
+      copyToClipboard(password, setIsCopied, setIsCopyFailed);
    }
    function handleQR() {
       setIsOpenInfo(false);
@@ -140,6 +140,7 @@ export default function PasswordPage() {
                </div>
                <div className="entropy-container info dark">
                   <Lock showScale={true} lockCount={lockCount} />
+                  <span className="sr-only">Sicherheitsstufe {lockCount} von 5</span>
                </div>
 
                <InputRange
@@ -181,7 +182,7 @@ export default function PasswordPage() {
                   textDesktop={desktopText[4]}
                />
 
-               <CopyGenerateButtons handleCopy={handleCopy} handleGenerate={handleGenerate} isCopied={isCopied} />
+               <CopyGenerateButtons handleCopy={handleCopy} handleGenerate={handleGenerate} isCopied={isCopied} isCopyFailed={isCopyFailed} />
             </div>
          )}
       </>

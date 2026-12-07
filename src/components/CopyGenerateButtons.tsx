@@ -4,10 +4,12 @@ export default function CopyGenerateButtons({
    handleCopy,
    handleGenerate,
    isCopied,
+   isCopyFailed,
 }: {
    handleCopy: () => void;
    handleGenerate: () => void;
    isCopied: boolean;
+   isCopyFailed: boolean;
 }) {
    const [clickCount, setClickCount] = useState(0);
 
@@ -19,8 +21,11 @@ export default function CopyGenerateButtons({
    return (
       <>
          <button type="button" onClick={handleCopy} className="card mid dark copy">
-            <span key={isCopied ? "copied" : "copy"} className={`text-animate ${isCopied ? "green-text" : ""}`}>
-               {isCopied ? "Kopiert" : "Kopieren"}
+            <span
+               key={isCopied ? "copied" : isCopyFailed ? "failed" : "copy"}
+               className={`text-animate ${isCopied ? "green-text" : ""} ${isCopyFailed ? "red-text" : ""}`}
+            >
+               {isCopied ? "Kopiert" : isCopyFailed ? "Fehler" : "Kopieren"}
             </span>
          </button>
          <button type="button" onClick={handleGenerateAndAnimate} className="card mid dark">

@@ -101,6 +101,10 @@ button {
    color: var(--on);
 }
 
+.red-text {
+   color: var(--red);
+}
+
 .wrapper {
    background-color: var(--darktransparent);
    padding: var(--wrapper-padding);

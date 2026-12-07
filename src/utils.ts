@@ -32,12 +32,19 @@ export function stopGenerateAnimation(intervalId: { current: number | undefined 
    clearInterval(intervalId.current);
 }
 
-export async function copyToClipboard(text: string, setIsCopied: (value: boolean) => void): Promise<void> {
+export async function copyToClipboard(
+   text: string,
+   setIsCopied: (value: boolean) => void,
+   setIsCopyFailed: (value: boolean) => void
+): Promise<void> {
    try {
       await navigator.clipboard.writeText(text);
+      setIsCopyFailed(false);
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 1200);
    } catch {
       setIsCopied(false);
+      setIsCopyFailed(true);
+      setTimeout(() => setIsCopyFailed(false), 1200);
    }
 }
