@@ -1,15 +1,18 @@
-export const LOCK_THRESHOLDS: number[] = [40, 72, 128, 192, 256];
-
 export function randomInt(max: number): number {
    return crypto.getRandomValues(new Uint32Array(1))[0] % max;
 }
 
-export function getLockCount(bits: number): number {
-   for (let i = 0; i <= LOCK_THRESHOLDS.length - 1; i++) {
-      if (bits < LOCK_THRESHOLDS[i]) return i;
-   }
+export const LOCK_THRESHOLDS: number[] = [40, 72, 128, 192, 256];
+const MAX_LOCKS = LOCK_THRESHOLDS.length;
 
-   return LOCK_THRESHOLDS.length;
+export function getLockCount(bits: number): number {
+   for (let i = 0; i < LOCK_THRESHOLDS.length; i++) {
+      const threshold = LOCK_THRESHOLDS[i];
+      if (bits < threshold) {
+         return i;
+      }
+   }
+   return MAX_LOCKS;
 }
 
 export function startGenerateAnimation(
