@@ -19,6 +19,7 @@ const mobileText: string[] = ["abc", "ABC", "123", "#&%", "oO0"];
 
 const MIN_LENGTH = 8;
 const MAX_LENGTH = 48;
+//max Anzahl an verschiedenen Zeichen: 71
 
 function insertRandomSymbol(generatedPasswordArray: string[], group: string) {
    const index = randomInt(generatedPasswordArray.length + 1);
