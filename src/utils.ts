@@ -1,4 +1,4 @@
-export function randomInt(max: number): number {
+export function getRandomInt(max: number): number {
    return crypto.getRandomValues(new Uint32Array(1))[0] % max;
 }
 

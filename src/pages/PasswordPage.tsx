@@ -7,7 +7,7 @@ import Lock from "../components/Lock";
 import PasswordInfo from "../components/PasswordInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
-import { copyToClipboard, getLockCount, randomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
+import { copyToClipboard, getLockCount, getRandomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
 
 const LOWERCASE = { all: "abcdefghijklmnopqrstuvwxyz", readable: "abcdefghjkmnpqrtuvwxyz" };
 const UPPERCASE = { all: LOWERCASE.all.toUpperCase(), readable: LOWERCASE.readable.toUpperCase().concat("L") };
@@ -22,8 +22,8 @@ const MAX_LENGTH = 48;
 //max Anzahl an verschiedenen Zeichen: 71
 
 function insertRandomSymbol(generatedPasswordArray: string[], group: string) {
-   const index = randomInt(generatedPasswordArray.length + 1);
-   const newSymbol = group.charAt(randomInt(group.length));
+   const index = getRandomInt(generatedPasswordArray.length + 1);
+   const newSymbol = group.charAt(getRandomInt(group.length));
    generatedPasswordArray.splice(index, 0, newSymbol);
 }
 
@@ -61,7 +61,7 @@ export default function PasswordPage() {
       let generatedPassword = "";
 
       for (let i = 0; i < passwordLength - symbolGroupCount; i++) {
-         generatedPassword += symbols.charAt(randomInt(symbols.length));
+         generatedPassword += symbols.charAt(getRandomInt(symbols.length));
       }
 
       const generatedPasswordArray: string[] = generatedPassword.split("");
