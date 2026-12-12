@@ -7,7 +7,7 @@ import Lock from "../components/Lock";
 import PassphraseInfo from "../components/PassphraseInfo";
 import QR from "../components/QR";
 import ToggleButton from "../components/ToggleButton";
-import { copyToClipboard, getLockCount, randomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
+import { copyToClipboard, getLockCount, getRandomInt, startGenerateAnimation, stopGenerateAnimation } from "../utils";
 import words from "../words";
 
 const divider: string[] = ["+", "%", "=", "x", "_", "#", "&", "*", "$", "@"];
@@ -32,7 +32,7 @@ function substituteLetters(word: string): { result: string; bits: number } {
 
       if (i > 0 && substitute) {
          bits += SUB_BITS;
-         result += randomInt(SUB_CHANCE) === 0 ? substitute : char; // 1 aus 3 => 33,33%
+         result += getRandomInt(SUB_CHANCE) === 0 ? substitute : char; // 1 aus 3 => 33,33%
       } else {
          result += char;
       }
@@ -61,18 +61,18 @@ export default function PassphrasePage() {
       let phrase: string = "";
       let word: string = "";
       let bits: number = wordCount * Math.log2(words.length);
-      const numberIndex: number = randomInt(wordCount);
+      const numberIndex: number = getRandomInt(wordCount);
 
       for (let i = 0; i < wordCount; i++) {
-         const selectedDivider: number = randomInt(divider.length);
-         word = words[randomInt(words.length)];
+         const selectedDivider: number = getRandomInt(divider.length);
+         word = words[getRandomInt(words.length)];
          if (isSubstitute) {
             const substituted = substituteLetters(word);
             word = substituted.result;
             bits += substituted.bits;
          }
          if (isUpper) word = word.charAt(0).toUpperCase() + word.slice(1);
-         if (isNumber && i === numberIndex) word += String(randomInt(100)).padStart(2, "0");
+         if (isNumber && i === numberIndex) word += String(getRandomInt(100)).padStart(2, "0");
 
          if (isDivider && i !== wordCount - 1) {
             phrase += word + divider[selectedDivider];

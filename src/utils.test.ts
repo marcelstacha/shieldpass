@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLockCount, randomInt } from "./utils";
+import { getLockCount, getRandomInt } from "./utils";
 //[40, 72, 128, 192, 256];
 describe("getLockCount", () => {
    it("gibt 0 zurück bei weniger als 40", () => {
@@ -40,12 +40,12 @@ describe("getLockCount", () => {
    });
 });
 
-describe("randomInt", () => {
+describe("getRandomInt", () => {
    it("liegt immer zwischen 0 und unter max", () => {
       const max = 7;
 
       for (let i = 0; i < 1000; i++) {
-         const value = randomInt(max);
+         const value = getRandomInt(max);
          expect(value).toBeGreaterThanOrEqual(0);
          expect(value).toBeLessThan(max);
          expect(Number.isInteger(value)).toBe(true);
